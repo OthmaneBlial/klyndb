@@ -12,4 +12,4 @@ See ARCHITECTURE.md for the driver contract. Add a real-server test and update d
 
 Update `ROADMAP.md` in every meaningful implementation commit with completed behavior, validation and the next unfinished milestone. Keep its evidence consistent with `docs/VALIDATION.md`.
 
-GitHub Actions is disabled by owner instruction. Use `./scripts/check.sh` for the full local suite; routine commits need focused checks, not every engine and platform test. Do not re-enable Actions or add automated workflow triggers without a new explicit owner instruction. Configure real integration test URLs only for disposable databases.
+GitHub Actions checks every push and pull request on macOS, Windows and Linux, and runs the rehearsal tests against real PostgreSQL, MySQL and SQL Server. `./scripts/check.sh` is the full local suite; routine commits need focused checks, not every engine and platform test. Configure real integration test URLs only for disposable databases.

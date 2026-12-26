@@ -40,7 +40,9 @@ The release assets include `SHA256SUMS`, original `BUILD_INFO.json` and complete
 
 ## Build another candidate locally
 
-GitHub Actions remains disabled. Run the configured local `scripts/check.sh` against disposable database fixtures before creating a candidate.
+Release packages come from the [Release workflow](../.github/workflows/release.yml): pushing a `v*` tag builds macOS arm64/x64, Windows and Linux packages, starts each one, and leaves a draft release with `SHA256SUMS`. Review the draft before publishing it.
+
+To build a macOS candidate by hand instead, run the configured local `scripts/check.sh` against disposable database fixtures before creating a candidate.
 
 On macOS, from a clean application checkout:
 

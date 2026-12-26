@@ -1,0 +1,77 @@
+name: Release
+# A version tag builds every package and leaves a draft release for a person to publish.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, bundles: 'app,dmg' }
+          - { os: macos-15-intel, bundles: 'app,dmg' }
+          - { os: windows-latest, bundles: 'nsis,msi' }
+          # The oldest supported runner keeps the glibc requirement low.
+          - { os: ubuntu-22.04, bundles: 'deb,appimage' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libdbus-1-dev libclang-dev xvfb
+      - run: npm ci
+        working-directory: apps/desktop
+      # "-" is an ad-hoc signature: no Developer ID certificate exists for this project yet.
+      - run: npm run tauri build -- --ci --bundles ${{ matrix.bundles }} -- --locked
+        working-directory: apps/desktop
+        env:
+          APPLE_SIGNING_IDENTITY: '-'
+      - name: The packaged binary answers MCP and starts
+        shell: bash
+        run: |
+          binary=target/release/klyndb
+          [[ "$RUNNER_OS" == macOS ]] && binary=target/release/bundle/macos/Klyndb.app/Contents/MacOS/klyndb
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' | "$binary" mcp | grep '"name":"klyndb"'
+          run=("$binary"); [[ "$RUNNER_OS" == Linux ]] && run=(xvfb-run -a "$binary")
+          "${run[@]}" & pid=$!
+          sleep 15
+          kill -0 "$pid"
+          kill "$pid"
+      - name: Collect packages
+        shell: bash
+        run: |
+          mkdir out
+          find target/release/bundle -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' -o -name '*.deb' -o -name '*.AppImage' \) -exec cp {} out/ \;
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klyndb-${{ matrix.os }}
+          path: out/
+          if-no-files-found: error
+  draft:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: out
+          merge-multiple: true
+      - run: cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "Klyndb ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
