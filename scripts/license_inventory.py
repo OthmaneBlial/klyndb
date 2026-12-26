@@ -32,7 +32,7 @@ def collect(ecosystem, name, version, license_expression, directory):
         elif path.is_file():
             candidates.append(path)
     if name == "libduckdb-sys":
-        if version != "1.10506.0":
+        if version != "1.10506.1":
             raise SystemExit("Update the pinned native DuckDB notices before changing libduckdb-sys")
         # The crate's generated native archive omits the original native notices.
         # Retain the corresponding pinned upstream texts in the repository.

@@ -9,6 +9,8 @@ npm --prefix apps/desktop run typecheck
 npm --prefix apps/desktop test
 node scripts/check_site.mjs
 python3 scripts/test_license_inventory.py
+# Regenerates the committed notices; commit any change it makes.
+python3 scripts/license_inventory.py
 npm --prefix apps/desktop run build
 npm --prefix apps/desktop audit
 cargo fmt --all -- --check

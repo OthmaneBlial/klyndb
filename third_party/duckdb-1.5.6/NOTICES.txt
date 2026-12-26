@@ -1,5 +1,5 @@
 DuckDB 1.5.6 native source notices. Upstream commit 069cc9f9b5be802405797faecc284961b07c70ef
-Sources included in libduckdb-sys 1.10506.0; retain original third-party terms.
+Sources included in libduckdb-sys 1.10506.1; retain original third-party terms.
 
 ========================================================================
 LICENSE

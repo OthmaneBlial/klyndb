@@ -26,8 +26,9 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/desktop/package-lock.json
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: 1.95.0
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - if: runner.os == 'Linux'
@@ -74,18 +75,23 @@ jobs:
       KLYNDB_TEST_MSSQL_PASSWORD: Integration-only-1
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.95.0
       - uses: Swatinem/rust-cache@v2
-      - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libclang-dev
+      - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev libclang-dev gnome-keyring dbus-daemon
       - run: cargo test --locked -p klyndb-postgres --test integration --test rehearse -- --ignored
       - run: cargo test --locked -p klyndb-mysql --test rehearse -- --ignored
       - run: cargo test --locked -p klyndb-mssql --test rehearse -- --ignored
-      - run: cargo test --locked -p klyndb-mcp -- --include-ignored
+      # Klyndb reads passwords from the OS credential store, so give it a real one.
+      - run: dbus-run-session -- bash -c 'printf ci | gnome-keyring-daemon --unlock --components=secrets && cargo test --locked -p klyndb-mcp -- --include-ignored'
   audit:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.95.0
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-audit,cargo-deny

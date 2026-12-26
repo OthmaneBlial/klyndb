@@ -18,21 +18,20 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | android_system_properties | 0.1.6 | MIT OR Apache-2.0 |
 | Cargo | anyhow | 1.0.104 | MIT OR Apache-2.0 |
 | Cargo | ar_archive_writer | 0.5.3 | Apache-2.0 WITH LLVM-exception |
-| Cargo | arbitrary | 1.4.2 | MIT OR Apache-2.0 |
 | Cargo | arc-swap | 1.9.2 | MIT OR Apache-2.0 |
 | Cargo | arcstr | 1.2.0 | Apache-2.0 OR MIT OR Zlib |
 | Cargo | argon2 | 0.6.0 | MIT OR Apache-2.0 |
-| Cargo | arrow | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-arith | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-array | 58.4.0 | Apache-2.0 AND MIT |
-| Cargo | arrow-buffer | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-cast | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-data | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-ord | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-row | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-schema | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-select | 58.4.0 | Apache-2.0 |
-| Cargo | arrow-string | 58.4.0 | Apache-2.0 |
+| Cargo | arrow | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-arith | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-array | 58.4.2 | Apache-2.0 AND MIT |
+| Cargo | arrow-buffer | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-cast | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-data | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-ord | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-row | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-schema | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-select | 58.4.2 | Apache-2.0 |
+| Cargo | arrow-string | 58.4.2 | Apache-2.0 |
 | Cargo | async-broadcast | 0.7.2 | MIT OR Apache-2.0 |
 | Cargo | async-channel | 2.5.0 | Apache-2.0 OR MIT |
 | Cargo | async-io | 2.6.0 | Apache-2.0 OR MIT |
@@ -55,7 +54,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | base64 | 0.23.1 | MIT OR Apache-2.0 |
 | Cargo | base64ct | 1.8.3 | Apache-2.0 OR MIT |
 | Cargo | bcrypt-pbkdf | 0.11.0 | MIT OR Apache-2.0 |
-| Cargo | bindgen | 0.72.1 | BSD-3-Clause |
+| Cargo | bindgen | 0.73.2 | BSD-3-Clause |
 | Cargo | bit-set | 0.8.0 | Apache-2.0 OR MIT |
 | Cargo | bit-vec | 0.8.0 | Apache-2.0 OR MIT |
 | Cargo | bitflags | 1.3.2 | MIT/Apache-2.0 |
@@ -111,8 +110,9 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | const-oid | 0.10.2 | Apache-2.0 OR MIT |
 | Cargo | const-random | 0.1.18 | MIT OR Apache-2.0 |
 | Cargo | const-random-macro | 0.1.16 | MIT OR Apache-2.0 |
+| Cargo | constant_time_eq | 0.6.2 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | Cargo | convert_case | 0.10.0 | MIT |
-| Cargo | cookie | 0.18.2 | MIT OR Apache-2.0 |
+| Cargo | cookie | 0.18.4 | MIT OR Apache-2.0 |
 | Cargo | core-foundation | 0.10.1 | MIT OR Apache-2.0 |
 | Cargo | core-foundation | 0.9.4 | MIT OR Apache-2.0 |
 | Cargo | core-foundation-sys | 0.8.7 | MIT OR Apache-2.0 |
@@ -131,7 +131,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | crossterm | 0.28.1 | MIT |
 | Cargo | crossterm_winapi | 0.9.1 | MIT |
 | Cargo | crunchy | 0.2.4 | MIT |
-| Cargo | crypto-bigint | 0.7.5 | Apache-2.0 OR MIT |
+| Cargo | crypto-bigint | 0.7.12 | Apache-2.0 OR MIT |
 | Cargo | crypto-common | 0.1.7 | MIT OR Apache-2.0 |
 | Cargo | crypto-common | 0.2.2 | MIT OR Apache-2.0 |
 | Cargo | cssparser | 0.37.0 | MPL-2.0 |
@@ -140,8 +140,8 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | csv-core | 0.1.13 | Unlicense/MIT |
 | Cargo | ctor | 1.0.13 | Apache-2.0 OR MIT |
 | Cargo | ctr | 0.10.1 | MIT OR Apache-2.0 |
-| Cargo | ctutils | 0.4.2 | Apache-2.0 OR MIT |
-| Cargo | curve25519-dalek | 5.0.0 | BSD-3-Clause |
+| Cargo | ctutils | 0.4.9 | Apache-2.0 OR MIT |
+| Cargo | curve25519-dalek | 5.1.0 | BSD-3-Clause |
 | Cargo | curve25519-dalek-derive | 0.1.1 | MIT/Apache-2.0 |
 | Cargo | darling | 0.24.1 | MIT |
 | Cargo | darling_core | 0.24.1 | MIT |
@@ -157,7 +157,6 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | deranged | 0.5.8 | MIT OR Apache-2.0 |
 | Cargo | derive-syn-parse | 0.2.0 | MIT OR Apache-2.0 |
 | Cargo | derive-where | 1.7.0 | MIT OR Apache-2.0 |
-| Cargo | derive_arbitrary | 1.4.2 | MIT OR Apache-2.0 |
 | Cargo | derive_more | 2.1.1 | MIT |
 | Cargo | derive_more-impl | 2.1.1 | MIT |
 | Cargo | des | 0.9.0 | MIT OR Apache-2.0 |
@@ -175,14 +174,14 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | dpi | 0.1.2 | Apache-2.0 AND MIT |
 | Cargo | dtoa | 1.0.11 | MIT OR Apache-2.0 |
 | Cargo | dtoa-short | 0.3.5 | MPL-2.0 |
-| Cargo | duckdb | 1.10506.0 | MIT |
+| Cargo | duckdb | 1.10506.1 | MIT |
 | Cargo | dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | Cargo | dyn-clone | 1.0.20 | MIT OR Apache-2.0 |
-| Cargo | ecdsa | 0.17.0 | Apache-2.0 OR MIT |
+| Cargo | ecdsa | 0.17.1 | Apache-2.0 OR MIT |
 | Cargo | ed25519 | 3.0.0 | Apache-2.0 OR MIT |
 | Cargo | ed25519-dalek | 3.0.0 | BSD-3-Clause |
 | Cargo | either | 1.18.0 | MIT OR Apache-2.0 |
-| Cargo | elliptic-curve | 0.14.1 | Apache-2.0 OR MIT |
+| Cargo | elliptic-curve | 0.14.3 | Apache-2.0 OR MIT |
 | Cargo | embed-resource | 3.0.11 | MIT |
 | Cargo | embed_plist | 1.2.2 | MIT OR Apache-2.0 |
 | Cargo | encoding_rs | 0.8.42 | (Apache-2.0 OR MIT) AND BSD-3-Clause |
@@ -214,7 +213,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | foreign-types-macros | 0.2.4 | MIT/Apache-2.0 |
 | Cargo | foreign-types-shared | 0.1.1 | MIT/Apache-2.0 |
 | Cargo | foreign-types-shared | 0.3.1 | MIT/Apache-2.0 |
-| Cargo | form_urlencoded | 1.2.2 | MIT OR Apache-2.0 |
+| Cargo | form_urlencoded | 1.2.3 | MIT OR Apache-2.0 |
 | Cargo | funty | 2.0.0 | MIT |
 | Cargo | futures | 0.3.34 | MIT OR Apache-2.0 |
 | Cargo | futures-channel | 0.3.34 | MIT OR Apache-2.0 |
@@ -235,7 +234,6 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | gdkx11 | 0.18.2 | MIT |
 | Cargo | gdkx11-sys | 0.18.2 | MIT |
 | Cargo | generic-array | 0.14.7 | MIT |
-| Cargo | generic-array | 1.4.5 | MIT |
 | Cargo | getrandom | 0.2.17 | MIT OR Apache-2.0 |
 | Cargo | getrandom | 0.3.4 | MIT OR Apache-2.0 |
 | Cargo | getrandom | 0.4.3 | MIT OR Apache-2.0 |
@@ -296,7 +294,6 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | inout | 0.2.2 | MIT OR Apache-2.0 |
 | Cargo | ipconfig | 0.3.4 | MIT/Apache-2.0 |
 | Cargo | ipnet | 2.12.2 | MIT OR Apache-2.0 |
-| Cargo | itertools | 0.13.0 | MIT OR Apache-2.0 |
 | Cargo | itoa | 1.0.18 | MIT OR Apache-2.0 |
 | Cargo | javascriptcore-rs | 1.1.2 | MIT |
 | Cargo | javascriptcore-rs-sys | 1.1.1 | MIT |
@@ -330,16 +327,16 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | lexical-write-integer | 1.0.6 | MIT/Apache-2.0 |
 | Cargo | libappindicator | 0.9.0 | Apache-2.0 OR MIT |
 | Cargo | libappindicator-sys | 0.9.0 | Apache-2.0 OR MIT |
-| Cargo | libc | 0.2.189 | MIT OR Apache-2.0 |
+| Cargo | libc | 0.2.192 | MIT OR Apache-2.0 |
 | Cargo | libdbus-sys | 0.2.7 | Apache-2.0/MIT |
-| Cargo | libduckdb-sys | 1.10506.0 | MIT |
+| Cargo | libduckdb-sys | 1.10506.1 | MIT |
 | Cargo | libloading | 0.7.4 | ISC |
 | Cargo | libloading | 0.8.9 | ISC |
 | Cargo | libm | 0.2.16 | MIT |
 | Cargo | libredox | 0.1.25 | MIT |
-| Cargo | libsqlite3-sys | 0.38.2 | MIT |
+| Cargo | libsqlite3-sys | 0.39.1 | MIT |
 | Cargo | libssh2-sys | 0.3.3 | MIT OR Apache-2.0 |
-| Cargo | libz-sys | 1.1.29 | MIT OR Apache-2.0 |
+| Cargo | libz-sys | 1.1.33 | MIT OR Apache-2.0 |
 | Cargo | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | Cargo | linux-raw-sys | 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | Cargo | litemap | 0.8.3 | Unicode-3.0 |
@@ -362,7 +359,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | minimal-lexical | 0.2.1 | MIT/Apache-2.0 |
 | Cargo | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
 | Cargo | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
-| Cargo | mio | 1.2.3 | MIT |
+| Cargo | mio | 1.2.6 | MIT |
 | Cargo | ml-kem | 0.3.2 | Apache-2.0 OR MIT |
 | Cargo | module-lattice | 0.2.3 | Apache-2.0 OR MIT |
 | Cargo | moka | 0.12.16 | (MIT OR Apache-2.0) AND Apache-2.0 |
@@ -423,7 +420,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | ordered-stream | 0.2.0 | MIT OR Apache-2.0 |
 | Cargo | p256 | 0.14.0 | Apache-2.0 OR MIT |
 | Cargo | p384 | 0.14.0 | Apache-2.0 OR MIT |
-| Cargo | p521 | 0.14.0 | Apache-2.0 OR MIT |
+| Cargo | p521 | 0.14.1 | Apache-2.0 OR MIT |
 | Cargo | pageant | 0.2.3 | Apache-2.0 |
 | Cargo | pango | 0.18.3 | MIT |
 | Cargo | pango-sys | 0.18.0 | MIT |
@@ -444,7 +441,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | phf_macros | 0.13.1 | MIT |
 | Cargo | phf_shared | 0.12.1 | MIT |
 | Cargo | phf_shared | 0.13.1 | MIT |
-| Cargo | pin-project-lite | 0.2.17 | Apache-2.0 OR MIT |
+| Cargo | pin-project-lite | 0.2.19 | Apache-2.0 OR MIT |
 | Cargo | piper | 0.2.5 | MIT OR Apache-2.0 |
 | Cargo | pkcs5 | 0.8.1 | Apache-2.0 OR MIT |
 | Cargo | pkcs8 | 0.11.0 | Apache-2.0 OR MIT |
@@ -506,19 +503,19 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | rfc6979 | 0.6.0 | Apache-2.0 OR MIT |
 | Cargo | rfd | 0.17.2 | MIT |
 | Cargo | ring | 0.17.14 | Apache-2.0 AND ISC |
-| Cargo | rusqlite | 0.40.2 | MIT |
-| Cargo | russh | 0.63.3 | Apache-2.0 |
+| Cargo | rusqlite | 0.41.1 | MIT |
+| Cargo | russh | 0.65.4 | Apache-2.0 |
 | Cargo | russh-cryptovec | 0.62.0 | Apache-2.0 |
 | Cargo | russh-util | 0.52.0 | Apache-2.0 |
 | Cargo | rustc-hash | 2.1.3 | Apache-2.0 OR MIT |
 | Cargo | rustc_version | 0.4.1 | MIT OR Apache-2.0 |
 | Cargo | rustc_version_runtime | 0.3.0 | MIT |
 | Cargo | rustix | 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
-| Cargo | rustix | 1.1.5 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
-| Cargo | rustls | 0.23.45 | Apache-2.0 OR ISC OR MIT |
+| Cargo | rustix | 1.1.7 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| Cargo | rustls | 0.23.49 | Apache-2.0 OR ISC OR MIT |
 | Cargo | rustls-native-certs | 0.8.4 | Apache-2.0 OR ISC OR MIT |
 | Cargo | rustls-pki-types | 1.15.1 | MIT OR Apache-2.0 |
-| Cargo | rustls-webpki | 0.103.15 | ISC |
+| Cargo | rustls-webpki | 0.103.17 | ISC |
 | Cargo | rustversion | 1.0.23 | MIT OR Apache-2.0 |
 | Cargo | ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 |
 | Cargo | salsa20 | 0.11.0 | MIT OR Apache-2.0 |
@@ -540,13 +537,13 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | security-framework-sys | 2.17.0 | MIT OR Apache-2.0 |
 | Cargo | selectors | 0.38.0 | MPL-2.0 |
 | Cargo | semver | 1.0.28 | MIT OR Apache-2.0 |
-| Cargo | serde | 1.0.229 | MIT OR Apache-2.0 |
+| Cargo | serde | 1.0.230 | MIT OR Apache-2.0 |
 | Cargo | serde-untagged | 0.1.9 | MIT OR Apache-2.0 |
 | Cargo | serde_bytes | 0.11.19 | MIT OR Apache-2.0 |
-| Cargo | serde_core | 1.0.229 | MIT OR Apache-2.0 |
-| Cargo | serde_derive | 1.0.229 | MIT OR Apache-2.0 |
+| Cargo | serde_core | 1.0.230 | MIT OR Apache-2.0 |
+| Cargo | serde_derive | 1.0.230 | MIT OR Apache-2.0 |
 | Cargo | serde_derive_internals | 0.29.1 | MIT OR Apache-2.0 |
-| Cargo | serde_json | 1.0.151 | MIT OR Apache-2.0 |
+| Cargo | serde_json | 1.0.157 | MIT OR Apache-2.0 |
 | Cargo | serde_repr | 0.1.21 | MIT OR Apache-2.0 |
 | Cargo | serde_spanned | 0.6.9 | MIT OR Apache-2.0 |
 | Cargo | serde_spanned | 1.1.1 | MIT OR Apache-2.0 |
@@ -563,7 +560,6 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | sha3 | 0.11.0 | MIT OR Apache-2.0 |
 | Cargo | sha3 | 0.12.0 | MIT OR Apache-2.0 |
 | Cargo | sharded-slab | 0.1.7 | MIT |
-| Cargo | shlex | 1.3.0 | MIT OR Apache-2.0 |
 | Cargo | shlex | 2.0.1 | MIT OR Apache-2.0 |
 | Cargo | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 |
 | Cargo | signature | 3.0.0 | Apache-2.0 OR MIT |
@@ -583,7 +579,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | sqlparser_derive | 0.6.0 | Apache-2.0 |
 | Cargo | ssh-cipher | 0.3.0 | Apache-2.0 OR MIT |
 | Cargo | ssh-encoding | 0.3.0 | Apache-2.0 OR MIT |
-| Cargo | ssh-key | 0.7.0-rc.11 | Apache-2.0 OR MIT |
+| Cargo | ssh-key | 0.7.0-rc.12 | Apache-2.0 OR MIT |
 | Cargo | ssh2 | 0.9.6 | MIT OR Apache-2.0 |
 | Cargo | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 |
 | Cargo | stacker | 0.1.25 | MIT OR Apache-2.0 |
@@ -606,7 +602,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | system-deps | 6.2.2 | MIT OR Apache-2.0 |
 | Cargo | tagptr | 0.2.0 | MIT/Apache-2.0 |
 | Cargo | take_mut | 0.2.2 | MIT |
-| Cargo | tao | 0.37.1 | Apache-2.0 |
+| Cargo | tao | 0.37.3 | Apache-2.0 |
 | Cargo | tao-macros | 0.1.4 | MIT OR Apache-2.0 |
 | Cargo | tap | 1.0.1 | MIT |
 | Cargo | tar | 0.4.46 | MIT OR Apache-2.0 |
@@ -634,7 +630,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | tiny-keccak | 2.0.2 | CC0-1.0 |
 | Cargo | tinystr | 0.8.4 | Unicode-3.0 |
 | Cargo | tinyvec | 1.13.3 | Zlib OR Apache-2.0 OR MIT |
-| Cargo | tokio | 1.53.1 | MIT |
+| Cargo | tokio | 1.55.0 | MIT |
 | Cargo | tokio-macros | 2.7.2 | MIT |
 | Cargo | tokio-native-tls | 0.3.1 | MIT |
 | Cargo | tokio-postgres | 0.7.18 | MIT OR Apache-2.0 |
@@ -664,6 +660,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | twox-hash | 2.1.4 | MIT |
 | Cargo | typed-builder | 0.22.0 | MIT OR Apache-2.0 |
 | Cargo | typed-builder-macro | 0.22.0 | MIT OR Apache-2.0 |
+| Cargo | typed-path | 0.13.0 | MIT OR Apache-2.0 |
 | Cargo | typeid | 1.0.3 | MIT OR Apache-2.0 |
 | Cargo | typenum | 1.20.1 | MIT OR Apache-2.0 |
 | Cargo | uds_windows | 1.2.1 | MIT |
@@ -678,7 +675,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | untrusted | 0.9.0 | ISC |
 | Cargo | ureq | 3.4.2 | MIT OR Apache-2.0 |
 | Cargo | ureq-proto | 0.6.4 | MIT OR Apache-2.0 |
-| Cargo | url | 2.5.8 | MIT OR Apache-2.0 |
+| Cargo | url | 2.5.9 | MIT OR Apache-2.0 |
 | Cargo | urlpattern | 0.6.0 | MIT |
 | Cargo | utf8-zero | 0.8.1 | MIT OR Apache-2.0 |
 | Cargo | utf8_iter | 1.0.4 | Apache-2.0 OR MIT |
@@ -711,7 +708,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | web_atoms | 0.2.6 | MIT OR Apache-2.0 |
 | Cargo | webkit2gtk | 2.0.2 | MIT |
 | Cargo | webkit2gtk-sys | 2.0.2 | MIT |
-| Cargo | webpki-roots | 1.0.9 | CDLA-Permissive-2.0 |
+| Cargo | webpki-roots | 1.0.12 | CDLA-Permissive-2.0 |
 | Cargo | webview2-com | 0.39.1 | MIT |
 | Cargo | webview2-com-macros | 0.8.1 | MIT |
 | Cargo | webview2-com-sys | 0.39.1 | MIT |
@@ -728,6 +725,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | windows-future | 0.3.2 | MIT OR Apache-2.0 |
 | Cargo | windows-implement | 0.60.2 | MIT OR Apache-2.0 |
 | Cargo | windows-interface | 0.59.3 | MIT OR Apache-2.0 |
+| Cargo | windows-link | 0.101.0 | MIT OR Apache-2.0 |
 | Cargo | windows-link | 0.2.1 | MIT OR Apache-2.0 |
 | Cargo | windows-numerics | 0.3.1 | MIT OR Apache-2.0 |
 | Cargo | windows-registry | 0.6.1 | MIT OR Apache-2.0 |
@@ -793,7 +791,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | zerotrie | 0.2.5 | Unicode-3.0 |
 | Cargo | zerovec | 0.11.8 | Unicode-3.0 |
 | Cargo | zerovec-derive | 0.11.6 | Unicode-3.0 |
-| Cargo | zip | 6.0.0 | MIT |
+| Cargo | zip | 9.10.1 | MIT |
 | Cargo | zlib-rs | 0.6.8 | Zlib |
 | Cargo | zmij | 1.0.23 | MIT |
 | Cargo | zopfli | 0.8.3 | Apache-2.0 |

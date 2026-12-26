@@ -379,7 +379,7 @@ pub struct CsvReader<R: Read> {
 }
 impl<R: Read> CsvReader<R> {
     pub fn new(mut input: R, delimiter: u8) -> Result<Self> {
-        if ![b',', b';', b'\t', b'|'].contains(&delimiter) {
+        if !b",;\t|".contains(&delimiter) {
             return Err(Error::new("Unsupported CSV separator"));
         }
         // Read a possibly fragmented UTF-8 BOM before csv-core sees any bytes.

@@ -23,8 +23,8 @@ Klyndb is the database client that shows what a write really does before it comm
 
 ## Trust and packaging
 
-- [ ] Developer ID signing and notarization for macOS. **Blocked: needs the owner's Apple Developer ID certificate.**
-- [ ] A signed Windows installer. **Blocked: needs a code-signing certificate.**
+- [ ] Developer ID signing and notarization for macOS. [Blocked](https://github.com/OthmaneBlial/klyndb/issues/6): needs the owner's Apple Developer ID certificate.
+- [ ] A signed Windows installer. [Blocked](https://github.com/OthmaneBlial/klyndb/issues/7): needs a code-signing certificate.
 - [ ] A signed updater once those keys exist. Never weaken a system protection to work around a missing key.
 - [ ] Hands-on acceptance of the Windows, Linux and Intel Mac packages.
 - [ ] Windows and Linux on ARM64, RPM, and a portable Windows build.
