@@ -3,6 +3,7 @@
 
 <p align="center">
   <a href="https://othmaneblial.github.io/klyndb/"><b>Try it in your browser</b></a> ·
+  <a href="https://othmaneblial.github.io/klyndb/#film">Watch the film</a> ·
   <a href="https://github.com/OthmaneBlial/klyndb/releases/latest">Download</a> ·
   <a href="docs/REHEARSE.md">How it works</a> ·
   <a href="docs/MCP.md">Use it with agents</a>

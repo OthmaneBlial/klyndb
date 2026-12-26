@@ -152,3 +152,6 @@ td b{font-weight:600;padding:2px 8px;border-radius:3px;white-space:nowrap}
   .docs-layout aside{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.film{padding-block:clamp(56px,8vw,112px) 0}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--app);border-radius:6px}

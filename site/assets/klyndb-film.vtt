@@ -1,0 +1,89 @@
+WEBVTT
+
+1
+00:00:02.000 --> 00:00:03.620
+You delete one customer.
+
+2
+00:00:03.790 --> 00:00:06.619
+The database says: one row affected.
+
+3
+00:00:06.559 --> 00:00:07.429
+That's true.
+
+4
+00:00:07.559 --> 00:00:09.500
+It's just not the whole story.
+
+5
+00:00:09.929 --> 00:00:11.589
+Two orders went with it.
+
+6
+00:00:11.640 --> 00:00:13.960
+Three order items went with them.
+
+7
+00:00:14.119 --> 00:00:17.079
+A trigger put three products back in stock.
+
+8
+00:00:17.300 --> 00:00:19.189
+Another wrote to the audit log.
+
+9
+00:00:19.269 --> 00:00:20.299
+Ten rows.
+
+10
+00:00:20.320 --> 00:00:21.459
+Five tables.
+
+11
+00:00:21.500 --> 00:00:23.169
+Now... rewind.
+
+12
+00:00:23.690 --> 00:00:26.379
+Klyndb runs your write for real, records
+
+13
+00:00:26.300 --> 00:00:29.119
+every row it touches, and rolls it back.
+
+14
+00:00:29.390 --> 00:00:30.739
+You read the diff.
+
+15
+00:00:30.829 --> 00:00:32.320
+Then you commit.
+
+16
+00:00:32.370 --> 00:00:34.609
+And if the data moved while you were reading?
+
+17
+00:00:34.729 --> 00:00:35.909
+It stops.
+
+18
+00:00:36.020 --> 00:00:38.179
+Your agents get the same rule.
+
+19
+00:00:38.259 --> 00:00:39.519
+They can rehearse.
+
+20
+00:00:39.700 --> 00:00:41.879
+Only you can commit.
+
+21
+00:00:42.679 --> 00:00:43.679
+Klyndb.
+
+22
+00:00:43.969 --> 00:00:45.899
+Rehearse the write.
