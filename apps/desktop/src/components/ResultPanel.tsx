@@ -1,8 +1,9 @@
-import { Download, KeyRound, Table2 } from "lucide-react";
+import { Diff, Download, KeyRound, Table2 } from "lucide-react";
 import type { QueryStatus, Table, TableInfo, TableQuery, Row } from "../api";
 import { ResultGrid } from "./ResultGrid";
 import { PlanPanel } from "./PlanPanel";
-export type ResultView = "results" | "messages" | "structure" | "explain";
+export type ResultView =
+  "results" | "messages" | "structure" | "explain" | "rehearsal";
 export interface Inspector {
   table: Table;
   info: TableInfo;
@@ -31,6 +32,7 @@ export function ResultPanel({
   browsing,
   rowOffset,
   runShortcut = "⌘/Ctrl ↵",
+  rehearsal,
 }: {
   status?: QueryStatus;
   set: number;
@@ -48,6 +50,7 @@ export function ResultPanel({
   browsing?: React.ReactNode;
   rowOffset?: number;
   runShortcut?: string;
+  rehearsal?: React.ReactNode;
 }) {
   return (
     <section className="result-area">
@@ -76,6 +79,14 @@ export function ResultPanel({
               onClick={() => onView("structure")}
             >
               Structure
+            </button>
+          )}
+          {rehearsal && (
+            <button
+              className={view === "rehearsal" ? "selected" : ""}
+              onClick={() => onView("rehearsal")}
+            >
+              <Diff size={14} /> Rehearsal
             </button>
           )}
           {status?.plan_format && (
@@ -120,7 +131,9 @@ export function ResultPanel({
           ))}
         </div>
       )}
-      {view === "explain" && status?.plan_format ? (
+      {view === "rehearsal" && rehearsal ? (
+        rehearsal
+      ) : view === "explain" && status?.plan_format ? (
         <PlanPanel key={`${status.id}-${status.done}`} status={status} />
       ) : view === "structure" && inspector ? (
         <div className="structure">

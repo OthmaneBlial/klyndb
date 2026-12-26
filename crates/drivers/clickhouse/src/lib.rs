@@ -442,6 +442,7 @@ impl Session for ClickHouse {
             import_rows: false,
             import_sql: false,
             cancel: true,
+            rehearse: false,
             tls: true,
         }
     }

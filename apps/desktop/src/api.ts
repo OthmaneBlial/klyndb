@@ -26,6 +26,7 @@ export interface Capabilities {
   import_rows: boolean;
   import_sql: boolean;
   cancel: boolean;
+  rehearse: boolean;
   tls: boolean;
 }
 export interface DocumentRecord {
@@ -144,6 +145,27 @@ export type Cell =
   | { kind: "boolean"; value: boolean }
   | { kind: "json"; value: unknown };
 export type Row = Cell[];
+export interface TableDiff {
+  schema: string;
+  name: string;
+  columns: string[];
+  key: number[];
+  volatile: number[];
+  rows: { before: Row | null; after: Row | null }[];
+}
+export interface Rehearsal {
+  reported: number;
+  complete: boolean;
+  warnings: string[];
+  tables: TableDiff[];
+}
+export interface RehearsalRecord {
+  id: string;
+  connection: string;
+  sql: string;
+  origin: string;
+  result: Rehearsal;
+}
 export type KeyValue =
   { kind: "cell"; value: Cell } | { kind: "array"; value: KeyValue[] };
 export interface KeyEntry {
@@ -401,6 +423,18 @@ interface Commands {
     };
     result: string;
   };
+  rehearse: {
+    args: { connection: string; sql: string; timeoutSeconds: number };
+    result: RehearsalRecord;
+  };
+  commit_rehearsal: {
+    args: { id: string; timeoutSeconds: number };
+    result: Rehearsal;
+  };
+  discard_rehearsal: { args: { id: string }; result: void };
+  cancel_rehearsal: { args: { connection: string }; result: void };
+  pending_rehearsals: { args: undefined; result: RehearsalRecord[] };
+  sample_database: { args: undefined; result: Connection };
   query_status: { args: { id: string }; result: QueryStatus };
   start_plan: {
     args: {

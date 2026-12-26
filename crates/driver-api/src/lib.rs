@@ -1,3 +1,4 @@
+pub mod rehearse;
 pub mod tls;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
@@ -125,6 +126,8 @@ pub struct Capabilities {
     pub import_rows: bool,
     pub import_sql: bool,
     pub cancel: bool,
+    /// Writes can be executed, recorded and rolled back before a reviewed commit.
+    pub rehearse: bool,
     pub tls: bool,
 }
 
@@ -686,6 +689,17 @@ pub trait Session: Send + Sync {
         _cancel: CancellationToken,
     ) -> Result<MutationResult> {
         Err(Error::new("This driver does not support imports"))
+    }
+    /// Execute one validated write in an owned transaction and record what changed.
+    /// Without `approved` it always rolls back. With it, commit only when the fresh
+    /// changes match the approved ones; otherwise roll back and report the drift.
+    async fn rehearse(
+        &self,
+        _dml: rehearse::Dml,
+        _approved: Option<std::sync::Arc<rehearse::Rehearsal>>,
+        _cancel: CancellationToken,
+    ) -> Result<rehearse::Rehearsal> {
+        Err(Error::new("Rehearse is not available for this database"))
     }
     async fn disconnect(&self) -> Result<()>;
     /// Execute original statements while owning the session across the entire file.

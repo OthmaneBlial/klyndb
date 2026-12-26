@@ -55,6 +55,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | base64 | 0.23.1 | MIT OR Apache-2.0 |
 | Cargo | base64ct | 1.8.3 | Apache-2.0 OR MIT |
 | Cargo | bcrypt-pbkdf | 0.11.0 | MIT OR Apache-2.0 |
+| Cargo | bindgen | 0.72.1 | BSD-3-Clause |
 | Cargo | bit-set | 0.8.0 | Apache-2.0 OR MIT |
 | Cargo | bit-vec | 0.8.0 | Apache-2.0 OR MIT |
 | Cargo | bitflags | 1.3.2 | MIT/Apache-2.0 |
@@ -88,6 +89,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | cbc | 0.2.1 | MIT OR Apache-2.0 |
 | Cargo | cc | 1.5.1 | MIT OR Apache-2.0 |
 | Cargo | cesu8 | 1.1.0 | Apache-2.0/MIT |
+| Cargo | cexpr | 0.6.0 | Apache-2.0/MIT |
 | Cargo | cfb | 0.14.0 | MIT |
 | Cargo | cfg-expr | 0.15.8 | MIT OR Apache-2.0 |
 | Cargo | cfg-if | 1.0.5 | MIT OR Apache-2.0 |
@@ -98,6 +100,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | cipher | 0.4.4 | MIT OR Apache-2.0 |
 | Cargo | cipher | 0.5.2 | MIT OR Apache-2.0 |
 | Cargo | cityhash-rs | 1.0.1 | MIT OR Apache-2.0 |
+| Cargo | clang-sys | 1.9.1 | Apache-2.0 |
 | Cargo | cmov | 0.5.4 | Apache-2.0 OR MIT |
 | Cargo | combine | 4.6.8 | MIT |
 | Cargo | comfy-table | 7.1.4 | MIT |
@@ -293,6 +296,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | inout | 0.2.2 | MIT OR Apache-2.0 |
 | Cargo | ipconfig | 0.3.4 | MIT/Apache-2.0 |
 | Cargo | ipnet | 2.12.2 | MIT OR Apache-2.0 |
+| Cargo | itertools | 0.13.0 | MIT OR Apache-2.0 |
 | Cargo | itoa | 1.0.18 | MIT OR Apache-2.0 |
 | Cargo | javascriptcore-rs | 1.1.2 | MIT |
 | Cargo | javascriptcore-rs-sys | 1.1.1 | MIT |
@@ -355,6 +359,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | memchr | 2.8.3 | Unlicense OR MIT |
 | Cargo | memoffset | 0.9.1 | MIT |
 | Cargo | mime | 0.3.17 | MIT OR Apache-2.0 |
+| Cargo | minimal-lexical | 0.2.1 | MIT/Apache-2.0 |
 | Cargo | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
 | Cargo | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
 | Cargo | mio | 1.2.3 | MIT |
@@ -376,6 +381,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | new_debug_unreachable | 1.0.6 | MIT |
 | Cargo | nix | 0.29.0 | MIT |
 | Cargo | nix | 0.31.3 | MIT |
+| Cargo | nom | 7.1.3 | MIT |
 | Cargo | nu-ansi-term | 0.50.3 | MIT |
 | Cargo | num | 0.4.3 | MIT OR Apache-2.0 |
 | Cargo | num-bigint | 0.4.8 | MIT OR Apache-2.0 |
@@ -557,6 +563,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | Cargo | sha3 | 0.11.0 | MIT OR Apache-2.0 |
 | Cargo | sha3 | 0.12.0 | MIT OR Apache-2.0 |
 | Cargo | sharded-slab | 0.1.7 | MIT |
+| Cargo | shlex | 1.3.0 | MIT OR Apache-2.0 |
 | Cargo | shlex | 2.0.1 | MIT OR Apache-2.0 |
 | Cargo | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 |
 | Cargo | signature | 3.0.0 | Apache-2.0 OR MIT |
@@ -832,6 +839,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | @humanfs/types | 0.15.0 | Apache-2.0 |
 | npm | @humanwhocodes/module-importer | 1.0.1 | Apache-2.0 |
 | npm | @humanwhocodes/retry | 0.4.3 | Apache-2.0 |
+| npm | @isaacs/nonrecursive-glob-match | 1.1.13 | BlueOak-1.0.0 |
 | npm | @jridgewell/gen-mapping | 0.3.13 | MIT |
 | npm | @jridgewell/remapping | 2.3.5 | MIT |
 | npm | @jridgewell/resolve-uri | 3.1.2 | MIT |
@@ -841,23 +849,25 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | @lezer/highlight | 1.2.5 | MIT |
 | npm | @lezer/lr | 1.4.10 | MIT |
 | npm | @marijn/find-cluster-break | 1.0.4 | MIT |
-| npm | @oxc-project/types | 0.152.0 | MIT |
-| npm | @rolldown/binding-android-arm-eabi | 1.2.12 | MIT |
-| npm | @rolldown/binding-android-arm64 | 1.2.12 | MIT |
-| npm | @rolldown/binding-darwin-arm64 | 1.2.12 | MIT |
-| npm | @rolldown/binding-darwin-x64 | 1.2.12 | MIT |
-| npm | @rolldown/binding-freebsd-x64 | 1.2.12 | MIT |
-| npm | @rolldown/binding-linux-arm-gnueabihf | 1.2.12 | MIT |
-| npm | @rolldown/binding-linux-arm64-gnu | 1.2.12 | MIT |
-| npm | @rolldown/binding-linux-arm64-musl | 1.2.12 | MIT |
-| npm | @rolldown/binding-linux-ppc64-gnu | 1.2.12 | MIT |
-| npm | @rolldown/binding-linux-s390x-gnu | 1.2.12 | MIT |
-| npm | @rolldown/binding-linux-x64-gnu | 1.2.12 | MIT |
-| npm | @rolldown/binding-linux-x64-musl | 1.2.12 | MIT |
-| npm | @rolldown/binding-openharmony-arm64 | 1.2.12 | MIT |
-| npm | @rolldown/binding-win32-arm64-msvc | 1.2.12 | MIT |
-| npm | @rolldown/binding-win32-x64-msvc | 1.2.12 | MIT |
+| npm | @oxc-project/types | 0.164.0 | MIT |
+| npm | @rolldown/binding-android-arm-eabi | 1.6.0 | MIT |
+| npm | @rolldown/binding-android-arm64 | 1.6.0 | MIT |
+| npm | @rolldown/binding-darwin-arm64 | 1.6.0 | MIT |
+| npm | @rolldown/binding-darwin-x64 | 1.6.0 | MIT |
+| npm | @rolldown/binding-freebsd-x64 | 1.6.0 | MIT |
+| npm | @rolldown/binding-linux-arm-gnueabihf | 1.6.0 | MIT |
+| npm | @rolldown/binding-linux-arm64-gnu | 1.6.0 | MIT |
+| npm | @rolldown/binding-linux-arm64-musl | 1.6.0 | MIT |
+| npm | @rolldown/binding-linux-ppc64-gnu | 1.6.0 | MIT |
+| npm | @rolldown/binding-linux-s390x-gnu | 1.6.0 | MIT |
+| npm | @rolldown/binding-linux-x64-gnu | 1.6.0 | MIT |
+| npm | @rolldown/binding-linux-x64-musl | 1.6.0 | MIT |
+| npm | @rolldown/binding-openharmony-arm64 | 1.6.0 | MIT |
+| npm | @rolldown/binding-wasm32-wasi | 1.6.0 | MIT |
+| npm | @rolldown/binding-win32-arm64-msvc | 1.6.0 | MIT |
+| npm | @rolldown/binding-win32-x64-msvc | 1.6.0 | MIT |
 | npm | @rolldown/pluginutils | 1.0.1 | MIT |
+| npm | @sqlite.org/sqlite-wasm | 3.55.0-build1 | Apache-2.0 |
 | npm | @standard-schema/spec | 1.1.0 | MIT |
 | npm | @tauri-apps/api | 2.12.1 | Apache-2.0 OR MIT |
 | npm | @tauri-apps/cli | 2.12.1 | Apache-2.0 OR MIT |
@@ -878,24 +888,24 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | @types/json-schema | 7.0.15 | MIT |
 | npm | @types/react | 19.3.0 | MIT |
 | npm | @types/react-dom | 19.3.0 | MIT |
-| npm | @typescript-eslint/eslint-plugin | 8.71.0 | MIT |
-| npm | @typescript-eslint/parser | 8.71.0 | MIT |
-| npm | @typescript-eslint/project-service | 8.71.0 | MIT |
-| npm | @typescript-eslint/scope-manager | 8.71.0 | MIT |
-| npm | @typescript-eslint/tsconfig-utils | 8.71.0 | MIT |
-| npm | @typescript-eslint/type-utils | 8.71.0 | MIT |
-| npm | @typescript-eslint/types | 8.71.0 | MIT |
-| npm | @typescript-eslint/typescript-estree | 8.71.0 | MIT |
-| npm | @typescript-eslint/utils | 8.71.0 | MIT |
-| npm | @typescript-eslint/visitor-keys | 8.71.0 | MIT |
+| npm | @typescript-eslint/eslint-plugin | 8.77.0 | MIT |
+| npm | @typescript-eslint/parser | 8.77.0 | MIT |
+| npm | @typescript-eslint/project-service | 8.77.0 | MIT |
+| npm | @typescript-eslint/scope-manager | 8.77.0 | MIT |
+| npm | @typescript-eslint/tsconfig-utils | 8.77.0 | MIT |
+| npm | @typescript-eslint/type-utils | 8.77.0 | MIT |
+| npm | @typescript-eslint/types | 8.77.0 | MIT |
+| npm | @typescript-eslint/typescript-estree | 8.77.0 | MIT |
+| npm | @typescript-eslint/utils | 8.77.0 | MIT |
+| npm | @typescript-eslint/visitor-keys | 8.77.0 | MIT |
 | npm | @vitejs/plugin-react | 6.1.1 | MIT |
-| npm | @vitest/expect | 4.1.11 | MIT |
-| npm | @vitest/mocker | 4.1.11 | MIT |
-| npm | @vitest/pretty-format | 4.1.11 | MIT |
-| npm | @vitest/runner | 4.1.11 | MIT |
-| npm | @vitest/snapshot | 4.1.11 | MIT |
-| npm | @vitest/spy | 4.1.11 | MIT |
-| npm | @vitest/utils | 4.1.11 | MIT |
+| npm | @vitest/expect | 4.1.12 | MIT |
+| npm | @vitest/mocker | 4.1.12 | MIT |
+| npm | @vitest/pretty-format | 4.1.12 | MIT |
+| npm | @vitest/runner | 4.1.12 | MIT |
+| npm | @vitest/snapshot | 4.1.12 | MIT |
+| npm | @vitest/spy | 4.1.12 | MIT |
+| npm | @vitest/utils | 4.1.12 | MIT |
 | npm | acorn | 8.18.0 | MIT |
 | npm | acorn-jsx | 5.3.2 | MIT |
 | npm | ajv | 6.15.0 | MIT |
@@ -906,7 +916,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | balanced-match | 4.0.4 | MIT |
 | npm | baseline-browser-mapping | 2.11.27 | Apache-2.0 |
 | npm | brace-expansion | 1.1.21 | MIT |
-| npm | brace-expansion | 5.0.12 | MIT |
+| npm | brace-expansion | 5.1.6 | MIT |
 | npm | browserslist | 4.29.3 | MIT |
 | npm | callsites | 3.1.0 | MIT |
 | npm | caniuse-lite | 1.0.30001814 | CC-BY-4.0 |
@@ -918,7 +928,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | concat-map | 0.0.1 | MIT |
 | npm | convert-source-map | 2.0.0 | MIT |
 | npm | crelt | 1.0.7 | MIT |
-| npm | cross-spawn | 7.0.6 | MIT |
+| npm | cross-spawn | 7.1.2 | MIT |
 | npm | csstype | 3.2.3 | MIT |
 | npm | debug | 4.4.3 | MIT |
 | npm | deep-is | 0.1.4 | MIT |
@@ -958,7 +968,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | hermes-estree | 0.25.1 | MIT |
 | npm | hermes-parser | 0.25.1 | MIT |
 | npm | ignore | 5.3.2 | MIT |
-| npm | ignore | 7.0.11 | MIT |
+| npm | ignore | 7.0.18 | MIT |
 | npm | import-fresh | 3.3.1 | MIT |
 | npm | imurmurhash | 0.1.4 | MIT |
 | npm | is-extglob | 2.1.1 | MIT |
@@ -990,11 +1000,12 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | lru-cache | 5.1.1 | ISC |
 | npm | lucide-react | 0.577.0 | ISC |
 | npm | magic-string | 0.30.21 | MIT |
-| npm | minimatch | 10.2.6 | BlueOak-1.0.0 |
+| npm | minimatch | 11.0.26 | BlueOak-1.0.0 |
 | npm | minimatch | 3.1.5 | ISC |
 | npm | moo | 0.5.3 | BSD-3-Clause |
 | npm | ms | 2.1.3 | MIT |
-| npm | nanoid | 3.3.19 | MIT |
+| npm | nanoid | 3.3.20 | MIT |
+| npm | napi-windows-process-start-time | 0.1.0 | MIT |
 | npm | natural-compare | 1.4.0 | MIT |
 | npm | nearley | 2.20.1 | MIT |
 | npm | node-releases | 2.0.57 | MIT |
@@ -1008,7 +1019,7 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | pathe | 2.0.3 | MIT |
 | npm | picocolors | 1.1.1 | ISC |
 | npm | picomatch | 4.0.7 | MIT |
-| npm | postcss | 8.5.28 | MIT |
+| npm | postcss | 8.5.35 | MIT |
 | npm | prelude-ls | 1.2.1 | MIT |
 | npm | prettier | 3.9.9 | MIT |
 | npm | punycode | 2.3.1 | MIT |
@@ -1018,14 +1029,14 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | react-dom | 19.3.0 | MIT |
 | npm | resolve-from | 4.0.0 | MIT |
 | npm | ret | 0.1.15 | MIT |
-| npm | rolldown | 1.2.12 | MIT |
+| npm | rolldown | 1.6.0 | MIT |
 | npm | scheduler | 0.28.0 | MIT |
-| npm | semver | 6.3.1 | ISC |
-| npm | semver | 7.8.5 | ISC |
+| npm | semver | 6.3.2 | ISC |
+| npm | semver | 7.8.6 | ISC |
 | npm | shebang-command | 2.0.0 | MIT |
 | npm | shebang-regex | 3.0.0 | MIT |
 | npm | siginfo | 2.0.0 | ISC |
-| npm | source-map-js | 1.2.2 | BSD-3-Clause |
+| npm | source-map-js | 1.3.0 | BSD-3-Clause |
 | npm | sql-formatter | 15.9.0 | MIT |
 | npm | stackback | 0.0.2 | MIT |
 | npm | std-env | 4.3.0 | MIT |
@@ -1035,20 +1046,20 @@ Run cargo deny check licenses and review npm obligations before releases.
 | npm | tinybench | 2.9.0 | MIT |
 | npm | tinyexec | 1.3.1 | MIT |
 | npm | tinyglobby | 0.2.17 | MIT |
-| npm | tinyrainbow | 3.2.0 | MIT |
+| npm | tinyrainbow | 3.2.1 | MIT |
 | npm | ts-api-utils | 2.5.0 | MIT |
 | npm | type-check | 0.4.0 | MIT |
 | npm | typescript | 5.9.3 | Apache-2.0 |
-| npm | typescript-eslint | 8.71.0 | MIT |
+| npm | typescript-eslint | 8.77.0 | MIT |
 | npm | update-browserslist-db | 1.3.3 | MIT |
 | npm | uri-js | 4.4.1 | BSD-2-Clause |
-| npm | vite | 8.3.2 | MIT |
-| npm | vitest | 4.1.11 | MIT |
+| npm | vite | 8.4.6 | MIT |
+| npm | vitest | 4.1.12 | MIT |
 | npm | w3c-keyname | 2.2.8 | MIT |
 | npm | which | 2.0.2 | ISC |
 | npm | why-is-node-running | 2.3.0 | MIT |
 | npm | word-wrap | 1.2.5 | MIT |
 | npm | yallist | 3.1.1 | ISC |
 | npm | yocto-queue | 0.1.0 | MIT |
-| npm | zod | 4.6.5 | MIT |
+| npm | zod | 4.6.7 | MIT |
 | npm | zod-validation-error | 4.0.2 | MIT |

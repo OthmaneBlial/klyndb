@@ -1,5 +1,6 @@
 use async_trait::async_trait;
 mod edit;
+mod rehearse;
 use duckdb::arrow::{
     array::{
         Array, BinaryArray, BooleanArray, Decimal128Array, FixedSizeBinaryArray, LargeBinaryArray,
@@ -503,6 +504,7 @@ impl Session for DuckDb {
             import_rows: !self.read_only,
             import_sql: !self.read_only,
             cancel: true,
+            rehearse: !self.read_only,
             tls: false,
         }
     }
@@ -579,6 +581,31 @@ impl Session for DuckDb {
             std::time::Duration::from_secs(60),
         )
         .await
+    }
+    async fn rehearse(
+        &self,
+        dml: klyndb_driver_api::rehearse::Dml,
+        approved: Option<std::sync::Arc<klyndb_driver_api::rehearse::Rehearsal>>,
+        cancel: CancellationToken,
+    ) -> Result<klyndb_driver_api::rehearse::Rehearsal> {
+        if self.read_only {
+            return Err(Error::new("This connection is read-only"));
+        }
+        let connection = self.connection.clone();
+        tokio::task::spawn_blocking(move || {
+            let mut guard = connection.lock().map_err(err)?;
+            let conn = guard
+                .as_mut()
+                .and_then(|file| file.connection.as_mut())
+                .ok_or_else(|| Error::new("Connection is closed"))?;
+            let (result, poison) = rehearse::rehearse(conn, &dml, approved.as_deref(), cancel);
+            if poison {
+                guard.take();
+            }
+            result
+        })
+        .await
+        .map_err(err)?
     }
     async fn insert_stream(
         &self,

@@ -1,4 +1,5 @@
 mod edit;
+mod rehearse;
 use async_trait::async_trait;
 use klyndb_driver_api::*;
 use rusqlite::fallible_iterator::FallibleIterator;
@@ -60,23 +61,32 @@ impl Sqlite {
     }
     async fn with<T: Send + 'static>(
         &self,
-        f: impl FnOnce(&Connection) -> Result<T> + Send + 'static,
+        f: impl FnOnce(&mut Connection) -> Result<T> + Send + 'static,
     ) -> Result<T> {
         let connection = self.connection.clone();
         tokio::task::spawn_blocking(move || {
-            let guard = connection
+            let mut guard = connection
                 .lock()
                 .map_err(|_| Error::new("SQLite connection lock failed"))?;
             f(guard
-                .as_ref()
+                .as_mut()
                 .ok_or_else(|| Error::new("Connection is closed"))?)
         })
         .await
         .map_err(err)?
     }
 }
+fn cell(value: ValueRef<'_>) -> Cell {
+    match value {
+        ValueRef::Null => Cell::Null,
+        ValueRef::Integer(n) => Cell::Number(n.to_string()),
+        ValueRef::Real(n) => Cell::Number(n.to_string()),
+        ValueRef::Text(s) => Cell::Text(String::from_utf8_lossy(s).into()),
+        ValueRef::Blob(b) => Cell::Binary(hex::encode(b)),
+    }
+}
 fn stream(
-    conn: &Connection,
+    conn: &mut Connection,
     sql: String,
     output: mpsc::Sender<Batch>,
     cancel: CancellationToken,
@@ -94,7 +104,6 @@ fn stream(
             }
             let columns = statement
                 .column_names()
-                .iter()
                 .map(|n| n.to_string())
                 .collect::<Vec<_>>();
             let width = columns.len();
@@ -120,13 +129,7 @@ fn stream(
                     }
                     let mut cells = Vec::with_capacity(width);
                     for i in 0..width {
-                        cells.push(match row.get_ref(i).map_err(err)? {
-                            ValueRef::Null => Cell::Null,
-                            ValueRef::Integer(n) => Cell::Number(n.to_string()),
-                            ValueRef::Real(n) => Cell::Number(n.to_string()),
-                            ValueRef::Text(s) => Cell::Text(String::from_utf8_lossy(s).into()),
-                            ValueRef::Blob(b) => Cell::Binary(hex::encode(b)),
-                        });
+                        cells.push(cell(row.get_ref(i).map_err(err)?));
                     }
                     let row_bytes = cells.iter().map(Cell::byte_len).sum::<usize>();
                     if row_bytes > 8 * 1024 * 1024 {
@@ -186,6 +189,7 @@ impl Session for Sqlite {
             import_rows: !self.read_only,
             import_sql: !self.read_only,
             cancel: true,
+            rehearse: !self.read_only,
             tls: false,
         }
     }
@@ -271,6 +275,18 @@ impl Session for Sqlite {
         self.with(move |conn| edit::apply(conn, &table, &changes, CancellationToken::new()))
             .await
     }
+    async fn rehearse(
+        &self,
+        dml: klyndb_driver_api::rehearse::Dml,
+        approved: Option<Arc<klyndb_driver_api::rehearse::Rehearsal>>,
+        cancel: CancellationToken,
+    ) -> Result<klyndb_driver_api::rehearse::Rehearsal> {
+        if self.read_only {
+            return Err(Error::new("This connection is read-only"));
+        }
+        self.with(move |conn| rehearse::rehearse(conn, &dml, approved.as_deref(), cancel))
+            .await
+    }
     async fn insert_stream(
         &self,
         table: Table,
@@ -284,7 +300,7 @@ impl Session for Sqlite {
         let runtime = tokio::runtime::Handle::current();
         tokio::task::spawn_blocking(move || {
             let mut guard = connection.lock().map_err(err)?;
-            let conn = guard.as_ref().ok_or_else(|| Error::new("Connection is closed"))?;
+            let conn = guard.as_mut().ok_or_else(|| Error::new("Connection is closed"))?;
             if cancel.is_cancelled() { return Err(Error::new("Import cancelled")); }
             let savepoint = format!("klyndb_import_{}", uuid::Uuid::new_v4().simple());
             let pending = !conn.is_autocommit();

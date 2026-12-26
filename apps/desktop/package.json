@@ -1,6 +1,6 @@
 {
   "name": "klyndb-desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,8 @@
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc -b",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "playground": "vite build --config vite.playground.ts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.0",
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "@tauri-apps/cli": "^2.12.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

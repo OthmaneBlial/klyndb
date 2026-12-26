@@ -1,6 +1,7 @@
 use async_trait::async_trait;
 mod edit;
 mod plan;
+mod rehearse;
 mod routines;
 use futures_util::TryStreamExt;
 use klyndb_driver_api::*;
@@ -433,6 +434,7 @@ impl Session for SqlServer {
             import_rows: !self.read_only,
             import_sql: !self.read_only,
             cancel: true,
+            rehearse: !self.read_only,
             tls: true,
         }
     }
@@ -656,6 +658,28 @@ impl Session for SqlServer {
             CancellationToken::new(),
         )
         .await
+    }
+    async fn rehearse(
+        &self,
+        dml: klyndb_driver_api::rehearse::Dml,
+        approved: Option<std::sync::Arc<klyndb_driver_api::rehearse::Rehearsal>>,
+        cancel: CancellationToken,
+    ) -> Result<klyndb_driver_api::rehearse::Rehearsal> {
+        if self.read_only {
+            return Err(Error::new("This connection is read-only"));
+        }
+        let mut guard = tokio::select! { biased; _=cancel.cancelled()=>return Err(Error::new("Rehearsal cancelled")), guard=self.connection.lock()=>guard };
+        // Own the client: a dropped caller cannot leave a half-read response reusable.
+        let mut client = guard
+            .take()
+            .ok_or_else(|| Error::new("Connection is closed; reconnect."))?;
+        let mut poison = false;
+        let result =
+            rehearse::rehearse(&mut client, &dml, approved.as_deref(), &cancel, &mut poison).await;
+        if !poison {
+            *guard = Some(client);
+        }
+        result
     }
     async fn insert_stream(
         &self,

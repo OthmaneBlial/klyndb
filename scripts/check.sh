@@ -60,11 +60,14 @@ else
 fi
 if [[ -n "${KLYNDB_TEST_POSTGRES_URL:-}" ]]; then
   workspace_test crates/drivers/postgres/tests/integration.rs --ignored
+  workspace_test crates/drivers/postgres/tests/rehearse.rs --ignored
+  workspace_test crates/mcp/tests/server.rs --ignored
 else
   echo 'PostgreSQL integration skipped: set KLYNDB_TEST_POSTGRES_URL to a disposable test server.'
 fi
 if [[ -n "${KLYNDB_TEST_MYSQL_URL:-}" ]]; then
   workspace_test crates/drivers/mysql/tests/integration.rs --ignored
+  workspace_test crates/drivers/mysql/tests/rehearse.rs --ignored
 else
   echo 'MySQL/MariaDB integration skipped: set KLYNDB_TEST_MYSQL_URL to a disposable test server.'
 fi
@@ -81,6 +84,7 @@ fi
 if [[ -n "${KLYNDB_TEST_MSSQL_URL:-}" ]]; then
   : "${KLYNDB_TEST_MSSQL_PASSWORD:?Set KLYNDB_TEST_MSSQL_PASSWORD for the disposable SQL Server}"
   workspace_test crates/drivers/mssql/tests/integration.rs real_sql_server_workflow --ignored
+  workspace_test crates/drivers/mssql/tests/rehearse.rs --ignored
   if [[ -n "${KLYNDB_TEST_MSSQL_FRAGMENTED_URL:-}" ]]; then
     workspace_test crates/drivers/mssql/tests/integration.rs real_sql_server_partial_token_cancellation --ignored
   else

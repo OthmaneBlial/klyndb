@@ -1,5 +1,9 @@
 import { queryConfirmation } from "./confirmations";
 import {
+  RehearsalPanel,
+  type RehearsalState,
+} from "./components/RehearsalPanel";
+import {
   useState,
   useEffect,
   useRef,
@@ -10,6 +14,7 @@ import {
 } from "react";
 import {
   Database,
+  Diff,
   Plus,
   Search,
   Play,
@@ -48,6 +53,7 @@ import {
   type Change,
   type Row,
   type TableQuery,
+  type RehearsalRecord,
 } from "./api";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ConnectionDialog } from "./components/ConnectionDialog";
@@ -172,6 +178,10 @@ export default function App() {
     } | null>(null),
     [exportOpen, setExportOpen] = useState(false),
     [exportFormat, setExportFormat] = useState("csv");
+  const [rehearsals, setRehearsals] = useState<Record<string, RehearsalState>>(
+      {},
+    ),
+    [requests, setRequests] = useState<RehearsalRecord[]>([]);
   const [staged, setStaged] = useState<Record<string, Change[]>>({}),
     [tableJobs, setTableJobs] = useState<Record<string, string>>({}),
     [reviewChanges, setReviewChanges] = useState(false),
@@ -223,6 +233,7 @@ export default function App() {
     connection = connections.find((c) => c.id === current?.connection),
     status = statuses[active],
     inspector = inspectors[active],
+    rehearsal = rehearsals[active] as RehearsalState | undefined,
     busy =
       (!!status && !status.done) || !!applying[active] || !!browsing[active],
     set = resultSets[active] ?? 0;
@@ -409,6 +420,29 @@ export default function App() {
       `${preferences.fontSize}px`,
     );
   }, [preferences]);
+  // Writes rehearsed by `klyndb mcp` in another process wait here for a person.
+  useEffect(() => {
+    if (!loaded) return;
+    let live = true;
+    const check = () =>
+      api("pending_rehearsals").then(
+        (records) => {
+          if (live)
+            setRequests((s) =>
+              s.map((r) => r.id).join() === records.map((r) => r.id).join()
+                ? s
+                : records,
+            );
+        },
+        () => {},
+      );
+    void check();
+    const timer = setInterval(() => void check(), 2500);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [loaded]);
   const running = Object.entries(statuses)
     .filter(([, s]) => !s.done)
     .map(([tab, s]) => `${tab}:${s.id}`)
@@ -471,6 +505,8 @@ export default function App() {
       sql,
     };
     setTabs((t) => [...t, tab]);
+    // A connection opened in the same tick must see this tab.
+    tabsRef.current = [...tabsRef.current, tab];
     setActive(id);
     setView("results");
     return tab;
@@ -506,6 +542,7 @@ export default function App() {
       delete next[id];
       return next;
     });
+    setRehearsal(id, null);
     documentStates.current.forget(id);
     keyStates.current.forget(id);
     setNativeVersions((previous) => {
@@ -534,6 +571,7 @@ export default function App() {
       delete next[id];
       return next;
     });
+    setRehearsal(id, null);
     documentStates.current.forget(id);
     keyStates.current.forget(id);
     updateTab(id, {
@@ -588,10 +626,15 @@ export default function App() {
             : tab,
         ),
       );
-      if (!tabs.some((t) => t.connection === c.id))
+      const open = tabsRef.current;
+      if (!open.some((t) => t.connection === c.id))
         newTab(c.id, "SELECT 1;", undefined, workspaceKind(capabilities));
       else if (!reconnecting)
-        setActive(tabs.find((t) => t.connection === c.id)!.id);
+        setActive((id) =>
+          open.some((t) => t.id === id && t.connection === c.id)
+            ? id
+            : open.find((t) => t.connection === c.id)!.id,
+        );
       setNotice("");
     } catch (e) {
       report(
@@ -801,6 +844,93 @@ export default function App() {
         setNoticeLocation({ tab: tab.id, source, offset: e.sql_offset });
     } finally {
       starting.current.delete(tab.id);
+    }
+  }
+  function setRehearsal(tab: string, state: RehearsalState | null) {
+    setRehearsals((s) => {
+      const next = { ...s };
+      if (state) next[tab] = state;
+      else delete next[tab];
+      return next;
+    });
+  }
+  async function rehearse(
+    sql = editorRef.current?.runText() ?? current?.sql ?? "",
+  ) {
+    if (!current || nativeWorkspace || busy) return;
+    const { id: tab, connection } = current;
+    if (rehearsals[tab]?.phase === "running") return;
+    if (stagedRef.current[tab]?.length) {
+      report("Apply or discard staged changes before rehearsing a write.");
+      return;
+    }
+    setNotice("");
+    setView("rehearsal");
+    setRehearsal(tab, { phase: "running", sql, connection });
+    try {
+      const record = await api("rehearse", {
+        connection,
+        sql,
+        timeoutSeconds: preferences.timeout,
+      });
+      setRehearsal(tab, { phase: "ready", sql, connection, record });
+    } catch (e) {
+      setRehearsal(tab, {
+        phase: "failed",
+        sql,
+        connection,
+        error: String(e).replace(/^Error: /, ""),
+      });
+    }
+  }
+  async function commitRehearsal(tab: string, state: RehearsalState) {
+    if (state.phase !== "ready") return;
+    setRehearsal(tab, { ...state, phase: "committing", error: undefined });
+    try {
+      const result = await api("commit_rehearsal", {
+        id: state.record.id,
+        timeoutSeconds: preferences.timeout,
+      });
+      setRehearsal(tab, {
+        ...state,
+        phase: "committed",
+        record: { ...state.record, result },
+      });
+    } catch (e) {
+      setRehearsal(tab, { ...state, phase: "stale", error: String(e) });
+    }
+  }
+  function reviewRequest(record: RehearsalRecord) {
+    const opened = Object.entries(rehearsals).find(
+      ([, s]) => "record" in s && s.record.id === record.id,
+    );
+    const tab =
+      opened?.[0] ??
+      newTab(record.connection, record.sql, `Review ${record.origin}`, "sql")
+        ?.id;
+    if (!tab) return;
+    setActive(tab);
+    setView("rehearsal");
+    setRehearsal(tab, {
+      phase: "ready",
+      sql: record.sql,
+      connection: record.connection,
+      record,
+    });
+  }
+  async function openSample() {
+    try {
+      const sample = await api("sample_database");
+      setConnections((s) => [...s.filter((c) => c.id !== sample.id), sample]);
+      newTab(
+        sample.id,
+        "-- Looks like one row. Rehearse it to see what it really does.\nDELETE FROM customers WHERE id = 3;",
+        "First rehearsal",
+        "sql",
+      );
+      await connect(sample);
+    } catch (e) {
+      report(String(e));
     }
   }
   async function browseTable(
@@ -1039,6 +1169,9 @@ export default function App() {
             if (editorRef.current) void run(editorRef.current.allText());
           },
           format: formatSql,
+          ...(connection && connected[connection.id]?.rehearse
+            ? { rehearse: () => void rehearse() }
+            : {}),
           save: () => setSaveName(current.name),
           ...(connection && connected[connection.id]
             ? {
@@ -1182,6 +1315,15 @@ export default function App() {
             <span className="muted">Your databases. Your workspace.</span>
           )}
         </div>
+        {requests.length > 0 && (
+          <button
+            className="agent-requests"
+            onClick={() => reviewRequest(requests[0])}
+          >
+            <Diff size={14} /> Review {requests[0].origin}
+            {requests.length > 1 && ` (${requests.length})`}
+          </button>
+        )}
         <button
           className="palette-trigger"
           onClick={() => {
@@ -1589,6 +1731,16 @@ export default function App() {
                           )}
                         </>
                       )}
+                      {connection && connected[connection.id]?.rehearse && (
+                        <button
+                          className="rehearse"
+                          title={`Run the write, show every changed row, then undo it${shortcuts.rehearse ? ` · ${shortcutLabel(shortcuts.rehearse)}` : ""}`}
+                          disabled={rehearsal?.phase === "running"}
+                          onClick={() => void rehearse()}
+                        >
+                          <Diff size={14} /> Rehearse
+                        </button>
+                      )}
                       <button
                         className="primary"
                         disabled={!connection || !connected[connection.id]}
@@ -1775,7 +1927,46 @@ export default function App() {
                   onSelectSet={(i) =>
                     setResultSets((p) => ({ ...p, [active]: i }))
                   }
-                  view={view}
+                  view={view === "rehearsal" && !rehearsal ? "results" : view}
+                  rehearsal={
+                    rehearsal && (
+                      <RehearsalPanel
+                        key={
+                          "record" in rehearsal
+                            ? rehearsal.record.id
+                            : rehearsal.phase
+                        }
+                        state={rehearsal}
+                        connection={connections.find(
+                          (c) => c.id === rehearsal.connection,
+                        )}
+                        connected={!!connected[rehearsal.connection]}
+                        onCommit={() =>
+                          void commitRehearsal(current.id, rehearsal)
+                        }
+                        onDiscard={() => {
+                          if (rehearsal.phase === "ready")
+                            void api("discard_rehearsal", {
+                              id: rehearsal.record.id,
+                            }).catch((e) => report(String(e)));
+                          setRehearsal(current.id, null);
+                          setView("results");
+                        }}
+                        onAgain={() => void rehearse(rehearsal.sql)}
+                        onCancel={() =>
+                          void api("cancel_rehearsal", {
+                            connection: rehearsal.connection,
+                          }).catch((e) => report(String(e)))
+                        }
+                        onConnect={() => {
+                          const target = connections.find(
+                            (c) => c.id === rehearsal.connection,
+                          );
+                          if (target) void connect(target);
+                        }}
+                      />
+                    )
+                  }
                   onView={setView}
                   inspector={inspector}
                   busy={busy}
@@ -1930,20 +2121,22 @@ export default function App() {
             <div className="welcome-symbol">
               <Database size={36} strokeWidth={1.2} />
             </div>
-            <span className="eyebrow">A QUIETER DATABASE WORKSPACE</span>
             <h1>
-              Make room for
+              See what a write
               <br />
-              <em>your data.</em>
+              <em>really does.</em>
             </h1>
             <p>
-              A native Rust core. A focused SQL workbench.
+              Rehearse an UPDATE or DELETE, read every changed row,
               <br />
-              Everything stays on your machine.
+              then decide whether to commit it.
             </p>
             <div className="welcome-actions">
               <button className="primary" onClick={() => setDialog(true)}>
                 <Plus size={16} /> Add a connection <ArrowUpRight size={16} />
+              </button>
+              <button disabled={!loaded} onClick={() => void openSample()}>
+                <Diff size={16} /> Try it on a sample shop
               </button>
               {connections.length > 0 && (
                 <button onClick={() => newTab()}>Open SQL tab</button>

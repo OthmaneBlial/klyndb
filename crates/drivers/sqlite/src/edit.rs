@@ -35,7 +35,7 @@ fn value(cell: &Cell) -> Result<Value> {
 }
 
 pub(super) fn apply(
-    conn: &Connection,
+    conn: &mut Connection,
     table: &Table,
     changes: &[Change],
     cancel: tokio_util::sync::CancellationToken,

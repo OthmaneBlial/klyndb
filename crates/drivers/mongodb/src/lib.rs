@@ -240,6 +240,7 @@ impl Session for MongoDb {
             import_rows: false,
             import_sql: false,
             cancel: false,
+            rehearse: false,
             tls: true,
         }
     }

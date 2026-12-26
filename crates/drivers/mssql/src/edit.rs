@@ -28,7 +28,7 @@ fn bind(query: &mut Query<'static>, value: &Cell) -> Result<()> {
     }
     Ok(())
 }
-async fn run(
+pub(super) async fn run(
     client: &mut NativeClient,
     query: Query<'static>,
     deadline: Instant,
@@ -57,7 +57,7 @@ async fn recover(client: &mut NativeClient, failed: bool, poison: &mut bool) {
         *poison = true;
     }
 }
-async fn command(
+pub(super) async fn command(
     client: &mut NativeClient,
     sql: String,
     deadline: Instant,

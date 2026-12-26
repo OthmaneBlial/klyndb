@@ -4,7 +4,9 @@ use klyndb_core::import::{
     ImportFormat, ImportOptions, ImportRequest, ImportSource, ImportStatus, Preview,
     SqlImportRequest, SqlSource,
 };
+use klyndb_core::rehearsal::{EDITOR, RehearsalRecord, create_sample};
 use klyndb_core::{Engine, QueryStatus};
+use klyndb_driver_api::rehearse::Rehearsal;
 use klyndb_driver_api::{
     Capabilities, Cell, Change, DocumentChange, DocumentPage, DocumentQuery, KeyCommandInfo,
     KeyInspection, KeyScan, KeyValue, MutationResult, RoutinePage, Row, Table, TableInfo,
@@ -430,6 +432,76 @@ async fn analyze_query(
     klyndb_query::analyze(&sql, &engine)
 }
 #[tauri::command]
+async fn rehearse(
+    engine: State<'_, Arc<Engine>>,
+    connection: String,
+    sql: String,
+    timeout_seconds: u64,
+) -> klyndb_driver_api::Result<RehearsalRecord> {
+    engine
+        .rehearse(&connection, &sql, EDITOR, timeout_seconds)
+        .await
+}
+#[tauri::command]
+async fn commit_rehearsal(
+    engine: State<'_, Arc<Engine>>,
+    id: String,
+    timeout_seconds: u64,
+) -> ApiResult<Rehearsal> {
+    engine
+        .commit_rehearsal(&id, timeout_seconds)
+        .await
+        .map_err(api)
+}
+#[tauri::command]
+async fn discard_rehearsal(engine: State<'_, Arc<Engine>>, id: String) -> ApiResult<()> {
+    engine.discard_rehearsal(&id).map_err(api)
+}
+#[tauri::command]
+async fn cancel_rehearsal(engine: State<'_, Arc<Engine>>, connection: String) -> ApiResult<()> {
+    engine.cancel_rehearsal(&connection).map_err(api)
+}
+#[tauri::command]
+async fn pending_rehearsals(engine: State<'_, Arc<Engine>>) -> ApiResult<Vec<RehearsalRecord>> {
+    engine.pending_rehearsals().map_err(api)
+}
+#[tauri::command]
+async fn sample_database(
+    app: tauri::AppHandle,
+    engine: State<'_, Arc<Engine>>,
+) -> ApiResult<Connection> {
+    let path = app
+        .path()
+        .app_data_dir()
+        .map_err(api)?
+        .join("sample-shop.db");
+    let store = engine.store.clone();
+    blocking(move || {
+        create_sample(&path).map_err(api)?;
+        let address = path.to_string_lossy().into_owned();
+        let saved = store.connections().map_err(api)?;
+        if let Some(existing) = saved.into_iter().find(|c| c.address == address) {
+            return Ok(existing);
+        }
+        let mut connection = Connection {
+            id: String::new(),
+            name: "Sample shop".into(),
+            engine: "sqlite".into(),
+            address,
+            environment: "development".into(),
+            group: String::new(),
+            color: "#e8c587".into(),
+            favorite: false,
+            read_only: false,
+            create_file: false,
+        };
+        connection.validate().map_err(api)?;
+        store.save(&connection).map_err(api)?;
+        Ok(connection)
+    })
+    .await
+}
+#[tauri::command]
 async fn start_query(
     engine: State<'_, Arc<Engine>>,
     connection: String,
@@ -671,7 +743,41 @@ async fn export_result(
     })
     .await
 }
+/// `klyndb mcp [--connection NAME]...` speaks MCP on standard input and output.
+fn mcp(arguments: impl Iterator<Item = String>) -> Result<(), String> {
+    let mut allowed = vec![];
+    let mut arguments = arguments;
+    while let Some(argument) = arguments.next() {
+        match (argument.as_str(), arguments.next()) {
+            ("--connection", Some(name)) => allowed.push(name),
+            _ => return Err("Usage: klyndb mcp [--connection NAME]...".into()),
+        }
+    }
+    let directory = dirs::data_dir()
+        .ok_or("The application data folder is unavailable")?
+        .join("io.klyndb.desktop");
+    std::fs::create_dir_all(&directory).map_err(api)?;
+    let server = klyndb_mcp::Server::open(&directory.join("state.sqlite"), allowed).map_err(api)?;
+    tokio::runtime::Runtime::new()
+        .map_err(api)?
+        .block_on(klyndb_mcp::serve(
+            server,
+            tokio::io::stdin(),
+            tokio::io::stdout(),
+        ))
+        .map_err(api)
+}
 fn main() {
+    let mut arguments = std::env::args().skip(1);
+    if arguments.next().as_deref() == Some("mcp") {
+        // Standard output carries the protocol, so nothing else may print there.
+        let result = mcp(arguments);
+        if let Err(message) = &result {
+            eprintln!("klyndb mcp: {message}");
+        }
+        // Tokio's blocking stdin reader would otherwise delay the exit.
+        std::process::exit(i32::from(result.is_err()));
+    }
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
@@ -714,6 +820,12 @@ fn main() {
             transaction_state,
             analyze_query,
             start_query,
+            rehearse,
+            commit_rehearsal,
+            discard_rehearsal,
+            cancel_rehearsal,
+            pending_rehearsals,
+            sample_database,
             start_plan,
             execution_plan,
             query_status,

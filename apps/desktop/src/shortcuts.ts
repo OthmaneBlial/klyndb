@@ -3,6 +3,7 @@ export const shortcutDefinitions = [
   { id: "newTab", name: "New tab", key: "Mod-t" },
   { id: "newConnection", name: "New connection", key: "" },
   { id: "run", name: "Run current statement or selection", key: "Mod-Enter" },
+  { id: "rehearse", name: "Rehearse write", key: "Mod-Shift-Enter" },
   { id: "runAll", name: "Run entire editor", key: "" },
   { id: "format", name: "Format SQL", key: "Mod-Shift-f" },
   { id: "save", name: "Save query", key: "Mod-s" },
@@ -48,7 +49,12 @@ export function restoreShortcuts(value: unknown): Shortcuts {
   const data = value as Record<string, unknown>;
   const restored = { ...defaultShortcuts };
   for (const { id } of shortcutDefinitions) {
-    if (data[id] === undefined) continue;
+    if (data[id] === undefined) {
+      // Added after 0.1: never take a key this user already chose.
+      if (id === "rehearse" && Object.values(data).includes(restored[id]))
+        restored[id] = "";
+      continue;
+    }
     if (typeof data[id] !== "string" || !validShortcut(data[id]))
       return { ...defaultShortcuts };
     restored[id] = data[id];

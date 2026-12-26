@@ -1378,7 +1378,14 @@ async fn json_import_roundtrip_and_late_error_rollback() {
         assert_eq!(rows[0][0], Cell::Null);
         assert_eq!(rows[1][0].text(), "  row 1201, \"quoted\"\nnext  ");
         assert_eq!(rows[1][1].text(), "1.234567890123456789");
-        if name == "mysql" {
+        // MariaDB stores JSON as text, so only MySQL itself rounds here.
+        let rounds = name == "mysql"
+            && !sql(driver.as_ref(), "SELECT VERSION()".into())
+                .await
+                .unwrap()[0][0]
+                .text()
+                .contains("MariaDB");
+        if rounds {
             // MySQL's native JSON storage converts this out-of-range integer to
             // a double; the input parser and TEXT mapping must still stay exact.
             assert!(rows[1][2].text().contains("1.2345678901234568e+29"));

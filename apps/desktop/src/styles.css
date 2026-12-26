@@ -200,6 +200,8 @@
   --sql-keyword: #c5a8ff;
   --sql-string: #e8c587;
   --sql-value: #7fd1e8;
+  --added: #8fd6a8;
+  --changed: #e8c587;
   --editor-font-size: 13px;
   --mono: "IBM Plex Mono", monospace;
 }
@@ -219,6 +221,8 @@
   --sql-keyword: #6b3fa0;
   --sql-string: #8a4b12;
   --sql-value: #0f6674;
+  --added: #1f6b3f;
+  --changed: #7d4a0c;
 }
 * {
   box-sizing: border-box;
@@ -1091,6 +1095,8 @@ small {
 }
 .welcome-engines {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 18px;
   margin: 35px 0 0;
@@ -2259,4 +2265,161 @@ small {
 }
 .confirmation-settings .check {
   margin: 8px 0;
+}
+
+button.rehearse {
+  border-color: var(--border);
+}
+button.agent-requests {
+  color: var(--changed);
+  border-color: currentColor;
+}
+.rehearsal {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 20px 28px;
+}
+.rehearsal > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 0 14px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.rehearsal h3 {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+.rehearsal h3 em {
+  font-style: normal;
+}
+.rehearsal h3 em.surprising {
+  color: var(--changed);
+}
+.rehearsal-status,
+.rehearsal-origin {
+  margin: 0;
+  color: var(--muted);
+}
+.rehearsal[data-phase="committed"] .rehearsal-status {
+  color: var(--added);
+}
+.rehearsal[data-phase="stale"] .rehearsal-status {
+  color: var(--danger);
+}
+.rehearsal-origin {
+  margin-top: 6px;
+}
+.rehearsal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rehearsal-sql {
+  margin: 14px 0;
+  font: 12px/1.6 var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 110px;
+  overflow: auto;
+}
+.rehearsal-warnings {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.diff-table {
+  margin-top: 18px;
+}
+.diff-table h4 {
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.diff-table h4 > span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.diff-table h4 small {
+  margin-left: 12px;
+}
+.diff-table h4 b {
+  margin-right: 10px;
+  font-weight: 500;
+}
+.count-added {
+  color: var(--added);
+}
+.count-changed {
+  color: var(--changed);
+}
+.count-removed {
+  color: var(--danger);
+}
+.diff-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.diff-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.diff-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12px/1.5 var(--mono);
+}
+.diff-scroll th,
+.diff-scroll td {
+  padding: 5px 12px;
+  text-align: left;
+  font-weight: 400;
+  white-space: pre;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diff-scroll thead th {
+  color: var(--muted);
+  background: var(--surface);
+}
+.diff-scroll tbody + tbody tr:first-child > * {
+  border-top: 1px solid var(--border);
+}
+.diff-scroll tbody th {
+  width: 30px;
+  user-select: none;
+}
+.diff-added {
+  --line: var(--added);
+}
+.diff-removed {
+  --line: var(--danger);
+}
+.diff-added,
+.diff-removed {
+  background: color-mix(in srgb, var(--line) 17%, transparent);
+}
+.diff-scroll tbody th {
+  color: var(--line);
+}
+.diff-scroll td.diff-cell {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--line) 24%, transparent);
+}
+.diff-scroll td.diff-quiet {
+  color: var(--muted);
+  font-style: italic;
 }

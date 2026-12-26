@@ -224,6 +224,16 @@ impl Connection {
         }
     }
 }
+#[derive(Clone, Debug)]
+pub struct SavedRehearsal {
+    pub id: String,
+    pub connection: String,
+    pub sql: String,
+    /// "editor", or the agent that asked for it.
+    pub origin: String,
+    pub state: String,
+    pub result: Option<String>,
+}
 fn percent_decode(s: &str) -> String {
     // URL form decoding also converts '+', which passwords must preserve.
     percent_encoding::percent_decode_str(s)
@@ -257,7 +267,57 @@ impl Store {
             tx.execute_batch("CREATE TABLE connections(id TEXT PRIMARY KEY, data TEXT NOT NULL); CREATE TABLE documents(id TEXT PRIMARY KEY,data TEXT NOT NULL); CREATE TABLE history(id INTEGER PRIMARY KEY,connection_id TEXT,sql TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,error TEXT,elapsed_ms INTEGER); PRAGMA user_version=1;").map_err(err)?;
             tx.commit().map_err(err)?;
         }
+        // Added without a version change, so earlier releases still open this state.
+        // Rows hold database content: finished rehearsals drop it, forgotten ones expire.
+        db.execute_batch("CREATE TABLE IF NOT EXISTS rehearsals(id TEXT PRIMARY KEY,connection_id TEXT NOT NULL,sql TEXT NOT NULL,origin TEXT NOT NULL,state TEXT NOT NULL,result TEXT,created_at INTEGER NOT NULL DEFAULT (unixepoch())); DELETE FROM rehearsals WHERE created_at<unixepoch()-86400;").map_err(err)?;
         Ok(Self { db: Mutex::new(db) })
+    }
+    pub fn add_rehearsal(&self, rehearsal: &SavedRehearsal) -> Result<()> {
+        self.db.lock().map_err(err)?.execute("INSERT INTO rehearsals(id,connection_id,sql,origin,state,result) VALUES(?,?,?,?,?,?)", params![rehearsal.id,rehearsal.connection,rehearsal.sql,rehearsal.origin,rehearsal.state,rehearsal.result]).map_err(err)?;
+        Ok(())
+    }
+    pub fn rehearsal(&self, id: &str) -> Result<SavedRehearsal> {
+        self.rehearsals("id", id)?
+            .pop()
+            .ok_or_else(|| Error::new("This rehearsal has expired. Rehearse again."))
+    }
+    pub fn ready_rehearsals(&self) -> Result<Vec<SavedRehearsal>> {
+        self.rehearsals("state", "ready")
+    }
+    fn rehearsals(&self, column: &str, value: &str) -> Result<Vec<SavedRehearsal>> {
+        let db = self.db.lock().map_err(err)?;
+        let mut stmt = db.prepare(&format!("SELECT id,connection_id,sql,origin,state,result FROM rehearsals WHERE {column}=? ORDER BY created_at,rowid")).map_err(err)?;
+        stmt.query_map([value], |r| {
+            Ok(SavedRehearsal {
+                id: r.get(0)?,
+                connection: r.get(1)?,
+                sql: r.get(2)?,
+                origin: r.get(3)?,
+                state: r.get(4)?,
+                result: r.get(5)?,
+            })
+        })
+        .map_err(err)?
+        .collect::<std::result::Result<_, _>>()
+        .map_err(err)
+    }
+    /// Move one rehearsal forward exactly once, even with several processes open.
+    pub fn move_rehearsal(&self, id: &str, from: &str, to: &str) -> Result<()> {
+        let moved = self
+            .db
+            .lock()
+            .map_err(err)?
+            .execute(
+                "UPDATE rehearsals SET state=?,result=CASE WHEN ?='committing' THEN result END WHERE id=? AND state=?",
+                params![to, to, id, from],
+            )
+            .map_err(err)?;
+        if moved != 1 {
+            return Err(Error::new(
+                "This rehearsal was already committed, discarded or replaced. Rehearse again.",
+            ));
+        }
+        Ok(())
     }
     pub fn connections(&self) -> Result<Vec<Connection>> {
         let db = self.db.lock().map_err(err)?;
@@ -281,6 +341,11 @@ impl Store {
         Ok(())
     }
     pub fn delete(&self, id: &str) -> Result<()> {
+        self.db
+            .lock()
+            .map_err(err)?
+            .execute("DELETE FROM rehearsals WHERE connection_id=?", [id])
+            .map_err(err)?;
         self.db
             .lock()
             .map_err(err)?

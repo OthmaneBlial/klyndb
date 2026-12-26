@@ -12,3 +12,4 @@ apps/desktop/src-tauri/gen/
 *.tsbuildinfo
 
 __pycache__/
+site/play/

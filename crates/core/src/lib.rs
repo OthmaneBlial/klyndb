@@ -1,6 +1,7 @@
 mod credentials;
 pub mod diagram;
 pub mod import;
+pub mod rehearsal;
 use klyndb_connections::{Connection, Store};
 use klyndb_driver_api::*;
 use rusqlite::params;
@@ -283,6 +284,9 @@ pub struct Engine {
     sessions: tokio::sync::Mutex<HashMap<String, OpenConnection>>,
     jobs: Mutex<HashMap<String, Arc<Job>>>,
     pub imports: Arc<import::Imports>,
+    /// Running rehearsals by connection; a session runs one at a time.
+    rehearsing: Mutex<HashMap<String, CancellationToken>>,
+    force_read_only: bool,
 }
 async fn open_session(
     config: &Connection,
@@ -422,7 +426,14 @@ impl Engine {
             sessions: tokio::sync::Mutex::new(HashMap::new()),
             jobs: Mutex::new(HashMap::new()),
             imports: Arc::new(import::Imports::default()),
+            rehearsing: Mutex::default(),
+            force_read_only: false,
         }
+    }
+    /// Every session opened by this engine is read-only, whatever the saved setting says.
+    pub fn read_only(mut self) -> Self {
+        self.force_read_only = true;
+        self
     }
     pub async fn connect(
         &self,
@@ -431,7 +442,9 @@ impl Engine {
         identity_password: Option<String>,
         ssh_password: Option<String>,
     ) -> Result<Capabilities> {
-        let config = self.store.connection(id)?;
+        let mut config = self.store.connection(id)?;
+        config.read_only |= self.force_read_only;
+        config.create_file &= !self.force_read_only;
         let timeout = config.connect_timeout()?;
         let deadline = tokio::time::Instant::now() + timeout;
         let password = if let Some(p) = password {
@@ -557,6 +570,7 @@ impl Engine {
         })?
     }
     pub async fn disconnect(&self, id: &str) -> Result<()> {
+        self.cancel_rehearsal(id)?;
         let connection = self.sessions.lock().await.remove(id);
         for job in self.jobs.lock().map_err(error)?.values() {
             if job.connection_id == id {

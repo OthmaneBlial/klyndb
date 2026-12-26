@@ -20,7 +20,9 @@ export function currentStatementRange(
   let previous = tree.topNode.childBefore(selected.head);
   while (previous && previous.name !== "Statement")
     previous = previous.prevSibling;
-  return previous ? { from: previous.from, to: previous.to } : null;
+  // A comment above the first statement belongs to that statement.
+  const found = previous ?? tree.topNode.getChild("Statement");
+  return found ? { from: found.from, to: found.to } : null;
 }
 export function currentStatement(state: EditorState): string {
   const range = currentStatementRange(state);

@@ -1,0 +1,23 @@
+/* The page embeds a small window: give the space to the diff. */
+.editor-area {
+  height: 112px;
+}
+@media (max-width: 700px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar,
+  .statusbar,
+  .tabbar,
+  .topbar-center,
+  .query-toolbar > :first-child {
+    display: none;
+  }
+  .topbar {
+    justify-content: space-between;
+  }
+  .rehearsal h3 {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+}

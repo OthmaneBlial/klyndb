@@ -87,6 +87,7 @@ test("dispatches exact remapped actions once and guards dialogs, composition, re
 test("persists disabled/custom bindings, restores old workspaces and rejects invalid/conflicting saved maps", () => {
   const shortcuts = {
     ...defaultShortcuts,
+    rehearse: "",
     run: "Mod-Shift-Enter",
     runAll: "F6",
     palette: "",

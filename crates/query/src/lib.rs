@@ -1,7 +1,14 @@
-use klyndb_driver_api::{Error, Result as DriverResult, sql_utf16_offset};
+use klyndb_driver_api::{
+    Error, Result as DriverResult,
+    rehearse::{Dml, DmlKind},
+    sql_utf16_offset,
+};
 use serde::Serialize;
 use sqlparser::{
-    ast::{Query, SetExpr, Statement, Visit, Visitor},
+    ast::{
+        FromTable, ObjectName, Query, SetExpr, Statement, TableFactor, TableObject, TableWithJoins,
+        Visit, Visitor,
+    },
     dialect::{
         ClickHouseDialect, Dialect, DuckDbDialect, GenericDialect, MsSqlDialect, MySqlDialect,
         PostgreSqlDialect, SQLiteDialect,
@@ -217,6 +224,103 @@ pub fn explain_target<'a>(sql: &'a str, engine: &str) -> DriverResult<&'a str> {
     }
     Ok(&sql[..end])
 }
+/// Accept one DML statement that a transaction can undo; refuse everything else.
+pub fn rehearsable(sql: &str, engine: &str) -> DriverResult<Dml> {
+    let refuse = || {
+        Error::new(
+            "Rehearse runs one INSERT, UPDATE or DELETE statement. Other SQL may commit implicitly or cannot be rolled back safely.",
+        )
+    };
+    let (statements, end) = parse(sql, engine)?;
+    let [statement] = statements.as_slice() else {
+        return Err(refuse());
+    };
+    let mut dml = Dml {
+        sql: sql[..end].into(),
+        kind: DmlKind::Other,
+        schema: None,
+        table: None,
+        source: None,
+        filter: None,
+    };
+    let mut target = |name: &ObjectName| {
+        let parts: Option<Vec<_>> = name
+            .0
+            .iter()
+            .map(|p| p.as_ident().map(|i| i.value.clone()))
+            .collect();
+        match parts.as_deref() {
+            Some([table]) => dml.table = Some(table.clone()),
+            Some([schema, table]) => {
+                dml.schema = Some(schema.clone());
+                dml.table = Some(table.clone());
+            }
+            _ => return false,
+        }
+        true
+    };
+    let mut plain = |from: &TableWithJoins| match &from.relation {
+        TableFactor::Table {
+            name,
+            args: None,
+            with_hints,
+            partitions,
+            ..
+        } if from.joins.is_empty() && with_hints.is_empty() && partitions.is_empty() => {
+            target(name).then(|| from.to_string())
+        }
+        _ => None,
+    };
+    match statement {
+        Statement::Insert(insert) => {
+            dml.kind = DmlKind::Insert;
+            if let TableObject::TableName(name) = &insert.table
+                && target(name)
+            {
+                dml.source = Some(name.to_string());
+            }
+        }
+        Statement::Update(update) => {
+            let source = plain(&update.table);
+            dml.kind = DmlKind::Update;
+            if update.from.is_none() && update.limit.is_none() {
+                dml.source = source;
+                dml.filter = update.selection.as_ref().map(ToString::to_string);
+            }
+        }
+        Statement::Delete(delete) => {
+            let (FromTable::WithFromKeyword(from) | FromTable::WithoutKeyword(from)) = &delete.from;
+            let source = if let [from] = from.as_slice() {
+                plain(from)
+            } else {
+                None
+            };
+            dml.kind = DmlKind::Delete;
+            if delete.tables.is_empty() && delete.using.is_none() && delete.limit.is_none() {
+                dml.source = source;
+                dml.filter = delete.selection.as_ref().map(ToString::to_string);
+            }
+        }
+        // WITH ... INSERT/UPDATE/DELETE, and PostgreSQL's data-modifying CTEs.
+        Statement::Query(query) => {
+            let writes = |body: &SetExpr| {
+                matches!(
+                    body,
+                    SetExpr::Insert(_) | SetExpr::Update(_) | SetExpr::Delete(_)
+                )
+            };
+            let cte = query
+                .with
+                .as_ref()
+                .is_some_and(|with| with.cte_tables.iter().any(|c| writes(&c.query.body)));
+            if !writes(&query.body) && !cte {
+                return Err(refuse());
+            }
+        }
+        _ => return Err(refuse()),
+    }
+    Ok(dml)
+}
 pub fn sql_server_plan_target(sql: &str) -> DriverResult<()> {
     let (statements, _) = parse(sql, "mssql")?;
     if !matches!(
@@ -372,6 +476,37 @@ pub fn analyze_script(sql: &str, engine: &str) -> DriverResult<Option<Analysis>>
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn rehearsal_accepts_only_one_rollbackable_write() {
+        for sql in [
+            "SELECT 1",
+            "DROP TABLE t",
+            "TRUNCATE TABLE t",
+            "CREATE TABLE t(id int)",
+            "DELETE FROM t; DELETE FROM u",
+            "COMMIT",
+            "",
+        ] {
+            for engine in ["sqlite", "postgres", "mysql", "mssql", "duckdb"] {
+                assert!(rehearsable(sql, engine).is_err(), "{engine}: {sql}");
+            }
+        }
+        let dml =
+            rehearsable("DELETE FROM shop.t AS x WHERE x.id=1 ; -- done", "postgres").unwrap();
+        assert_eq!(dml.sql, "DELETE FROM shop.t AS x WHERE x.id=1");
+        assert_eq!(dml.schema.as_deref(), Some("shop"));
+        assert_eq!(dml.source.as_deref(), Some("shop.t AS x"));
+        assert_eq!(dml.filter.as_deref(), Some("x.id = 1"));
+        let cte = "WITH d AS (DELETE FROM t RETURNING *) SELECT * FROM d";
+        assert_eq!(rehearsable(cte, "postgres").unwrap().kind, DmlKind::Other);
+        // Shapes whose affected rows cannot be selected exactly have no source.
+        for sql in [
+            "UPDATE t SET a=1 ORDER BY id LIMIT 1",
+            "UPDATE t JOIN u ON t.id=u.id SET t.a=1",
+        ] {
+            assert!(rehearsable(sql, "mysql").unwrap().source.is_none(), "{sql}");
+        }
+    }
     #[test]
     fn validation_locations_are_utf16_and_do_not_guess_batch_or_unknown_positions() {
         let sql = "SELECT 'é😀';\r\nSELECT (1 + );";

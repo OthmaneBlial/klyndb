@@ -1,5 +1,6 @@
 mod edit;
 mod import;
+mod rehearse;
 use async_trait::async_trait;
 use futures_util::{StreamExt, pin_mut};
 use klyndb_driver_api::*;
@@ -13,6 +14,7 @@ use tokio_util::sync::CancellationToken;
 
 pub struct Postgres {
     client: Client,
+    config: tokio_postgres::Config,
     worker: JoinHandle<()>,
     serial: Mutex<()>,
     tls: MakeTlsConnector,
@@ -250,6 +252,7 @@ impl Postgres {
             });
             let session = Self {
                 client,
+                config,
                 worker,
                 serial: Mutex::new(()),
                 tls,
@@ -399,6 +402,7 @@ impl Session for Postgres {
             import_rows: !self.read_only,
             import_sql: !self.read_only,
             cancel: true,
+            rehearse: !self.read_only,
             tls: true,
         }
     }
@@ -631,6 +635,18 @@ impl Session for Postgres {
             None,
         )
         .await
+    }
+    async fn rehearse(
+        &self,
+        dml: klyndb_driver_api::rehearse::Dml,
+        approved: Option<std::sync::Arc<klyndb_driver_api::rehearse::Rehearsal>>,
+        cancel: CancellationToken,
+    ) -> Result<klyndb_driver_api::rehearse::Rehearsal> {
+        if self.read_only {
+            return Err(Error::new("This connection is read-only"));
+        }
+        let _guard = tokio::select! { biased; _=cancel.cancelled()=>return Err(Error::new("Rehearsal cancelled")), guard=self.serial.lock()=>guard };
+        rehearse::rehearse(self, &dml, approved.as_deref(), cancel).await
     }
     async fn insert_stream(
         &self,

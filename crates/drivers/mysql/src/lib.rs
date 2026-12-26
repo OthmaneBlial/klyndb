@@ -1,5 +1,6 @@
 mod edit;
 mod import;
+mod rehearse;
 mod routines;
 use async_trait::async_trait;
 use futures_util::StreamExt;
@@ -353,6 +354,7 @@ impl Session for Mysql {
             import_rows: !self.read_only,
             import_sql: !self.read_only,
             cancel: true,
+            rehearse: !self.read_only,
             tls: true,
         }
     }
@@ -631,6 +633,49 @@ impl Session for Mysql {
             conn.disconnect().await.map_err(err)?;
         }
         self.control.clone().disconnect().await.map_err(err)
+    }
+    async fn rehearse(
+        &self,
+        dml: klyndb_driver_api::rehearse::Dml,
+        approved: Option<std::sync::Arc<klyndb_driver_api::rehearse::Rehearsal>>,
+        cancel: CancellationToken,
+    ) -> Result<klyndb_driver_api::rehearse::Rehearsal> {
+        if self.read_only {
+            return Err(Error::new("This connection is read-only"));
+        }
+        let mut guard = tokio::select! { biased; _=cancel.cancelled()=>return Err(Error::new("Rehearsal cancelled")), guard=self.connection.lock()=>guard };
+        let conn = guard
+            .as_mut()
+            .ok_or_else(|| Error::new("Connection is closed. Disconnect and reconnect."))?;
+        let id = conn.id();
+        let committing = AtomicBool::new(false);
+        let poison = AtomicBool::new(false);
+        let (result, close) = {
+            let mut operation = Box::pin(rehearse::rehearse(
+                conn,
+                &dml,
+                approved.as_deref(),
+                &cancel,
+                &committing,
+                &poison,
+            ));
+            tokio::select! {
+                biased;
+                result=&mut operation=>(result,false),
+                _=cancel.cancelled()=>{
+                    let (result, close) = self.interrupt(id,&mut operation,||!committing.load(Ordering::SeqCst)).await;
+                    if close || committing.load(Ordering::SeqCst) {
+                        (result, close)
+                    } else {
+                        (Err(Error::new("Rehearsal cancelled. Nothing was changed.")), false)
+                    }
+                }
+            }
+        };
+        if close || poison.load(Ordering::SeqCst) {
+            guard.take();
+        }
+        result
     }
     async fn insert_stream(
         &self,

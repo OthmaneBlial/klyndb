@@ -28,6 +28,13 @@ describe("execute current statement", () => {
       expect(currentStatement(state).trim()).toBe("SELECT 2;");
     }
   });
+  it("runs the first statement from a comment above it", () => {
+    const state = EditorState.create({
+      doc: "-- why\nDELETE FROM a; DELETE FROM b;",
+      extensions: [sql()],
+    });
+    expect(currentStatement(state).trim()).toBe("DELETE FROM a;");
+  });
   it("does not execute a whole file when statement parsing is unavailable", () => {
     const state = EditorState.create({
       doc: "SELECT 1; DELETE FROM important_table;",

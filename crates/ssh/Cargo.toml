@@ -17,5 +17,5 @@ zeroize = "1"
 
 [dev-dependencies]
 # Independent real SSH server for authentication, forwarding and shutdown contracts.
-russh = { version = "0.63.3", default-features = false, features = ["ring"] }
+russh = { version = "0.65.4", default-features = false, features = ["ring"] }
 rand = "0.10"

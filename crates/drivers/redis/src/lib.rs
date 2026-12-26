@@ -228,6 +228,7 @@ impl Session for Redis {
             import_rows: false,
             import_sql: false,
             cancel: false,
+            rehearse: false,
             tls: true,
         }
     }
