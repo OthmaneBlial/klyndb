@@ -430,6 +430,13 @@ mod tests {
     use super::*;
     #[test]
     fn url_credentials_never_enter_local_state() {
+        // Windows only accepts drive paths as absolute.
+        let tmp = if cfg!(windows) {
+            "C%3A%2Ftmp"
+        } else {
+            "%2Ftmp"
+        };
+        let local = |address: &str| address.replace("%2Ftmp", tmp);
         let mut c = Connection {
             id: String::new(),
             name: "test".into(),
@@ -465,10 +472,10 @@ mod tests {
             "redis://localhost/0?tls=disabled&sslrootcert=%2Ftmp%2Fca.pem",
             "redis://localhost/0?tls=required&tls=disabled",
         ] {
-            redis.address = address.into();
+            redis.address = local(address);
             assert!(redis.validate().is_err());
         }
-        redis.address = "rediss://alice@localhost/1?sslidentity=%2Ftmp%2Fclient.p12".into();
+        redis.address = local("rediss://alice@localhost/1?sslidentity=%2Ftmp%2Fclient.p12");
         redis.validate().unwrap();
         assert!(redis.has_client_identity());
         for address in [
@@ -483,7 +490,7 @@ mod tests {
             "mysql://alice@localhost/db?sslidentity=%2Ftmp%2Fclient.p12&identity_password=never-store-this",
         ] {
             let mut invalid = c.clone();
-            invalid.address = address.into();
+            invalid.address = local(address);
             assert!(invalid.validate().is_err());
         }
         for engine in ["postgres", "mysql", "clickhouse", "mssql"] {
@@ -516,19 +523,19 @@ mod tests {
         }
         assert_ne!(client_identity_key(&c.id), c.id);
         let mut identity = c.clone();
-        identity.address = "mysql://alice@localhost/db?sslidentity=%2Ftmp%2Fclient.p12".into();
+        identity.address = local("mysql://alice@localhost/db?sslidentity=%2Ftmp%2Fclient.p12");
         identity.validate().unwrap();
         assert!(identity.has_client_identity());
         assert!(identity.address.contains("tls=required"));
         let mut ca = c.clone();
-        ca.address = "mysql://alice@localhost/db?sslrootcert=%2Ftmp%2Fca+bundle.pem".into();
+        ca.address = local("mysql://alice@localhost/db?sslrootcert=%2Ftmp%2Fca+bundle.pem");
         ca.validate().unwrap();
         assert!(ca.address.contains("tls=required"));
         for mode in ["disable", "prefer"] {
             ca.engine = "postgres".into();
-            ca.address = format!(
+            ca.address = local(&format!(
                 "postgresql://alice@localhost/db?sslmode={mode}&sslrootcert=%2Ftmp%2Fca.pem"
-            );
+            ));
             assert!(ca.validate().is_err());
         }
         let dir = tempfile::tempdir().unwrap();

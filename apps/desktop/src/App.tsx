@@ -1251,6 +1251,11 @@ export default function App() {
           },
         ]
       : []),
+    {
+      name: "Open the sample shop",
+      key: "",
+      action: () => void openSample(),
+    },
     ...connections.map((c) => ({
       name: `Connect · ${c.name}`,
       key: "",
