@@ -18,3 +18,23 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
     }
   });
 });
+
+// The playground is the desktop interface plus SQLite, so it loads only on request.
+const play = document.getElementById('play');
+if (play) {
+  play.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.src = 'play/';
+    frame.title = 'Klyndb playground';
+    play.textContent = 'Loading…';
+    play.disabled = true;
+    frame.addEventListener('load', () => {
+      // Moving the frame would reload it, so everything else leaves instead.
+      for (const node of [...frame.parentElement.children]) if (node !== frame) node.remove();
+      frame.style.visibility = '';
+      frame.focus();
+    }, { once: true });
+    frame.style.cssText = 'position:absolute;inset:0;visibility:hidden';
+    document.getElementById('stage').append(frame);
+  });
+}

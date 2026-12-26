@@ -1,39 +1,196 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Klyndb — A free, open-source alternative to DBeaver</title>
-<meta name="description" content="Your databases. Your workspace. Your rules. Klyndb is a free, open-source database client built with Rust and Tauri for PostgreSQL, MySQL, MariaDB and SQLite.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klyndb: see what a write really does before it commits</title>
+<meta name="description" content="A free, open-source database client that rehearses INSERT, UPDATE and DELETE, shows every changed row including cascades and triggers, and commits only the diff you approved.">
 <link rel="canonical" href="https://othmaneblial.github.io/klyndb/">
-<meta property="og:title" content="Klyndb — Your databases. Your rules."><meta property="og:description" content="A free, open-source alternative to DBeaver. Native Rust core. Local-first workspace."><meta property="og:type" content="website"><meta property="og:url" content="https://othmaneblial.github.io/klyndb/"><meta property="og:image" content="https://othmaneblial.github.io/klyndb/assets/workbench-macos.jpg">
-<meta name="theme-color" content="#142624"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=20261003-demo"><script src="app.js" defer></script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://othmaneblial.github.io/klyndb/">
+<meta property="og:title" content="DELETE says 1 row. 10 rows changed.">
+<meta property="og:description" content="Klyndb rehearses your write, shows the row diff, and commits only what you approved. Open source, local-first.">
+<meta property="og:image" content="https://othmaneblial.github.io/klyndb/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DELETE FROM customers WHERE id = 3 reports one row, while ten rows in five tables change">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/plex-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=0.2.0">
+<script src="app.js?v=0.2.0" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Klyndb","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","softwareVersion":"0.2.0","license":"https://opensource.org/license/mit","url":"https://othmaneblial.github.io/klyndb/","downloadUrl":"https://github.com/OthmaneBlial/klyndb/releases/latest","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav wrap"><a class="brand" href="./" aria-label="Klyndb home"><span class="mark">k.</span>klyndb</a><nav aria-label="Main navigation"><a href="#demo">Demo</a><a href="#features">Features</a><a href="docs.html">Docs</a><a href="https://github.com/OthmaneBlial/klyndb/blob/main/ROADMAP.md">Roadmap</a><a class="nav-star" href="https://github.com/OthmaneBlial/klyndb">☆ Star on GitHub <span aria-hidden="true">↗</span></a></nav></header>
+<header class="nav wrap">
+  <a class="brand" href="./" aria-label="Klyndb home"><img src="favicon.svg" alt="" width="28" height="28">klyndb</a>
+  <nav aria-label="Main navigation">
+    <a href="#how">How it works</a>
+    <a href="#agents">Agents</a>
+    <a href="#engines">Engines</a>
+    <a href="docs.html">Docs</a>
+    <a class="nav-star" href="https://github.com/OthmaneBlial/klyndb">Star on GitHub</a>
+  </nav>
+</header>
 <main id="main">
 <section class="hero wrap">
-<div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> FREE. OPEN SOURCE. LOCAL-FIRST.</p><h1>Your databases.<br>Your workspace.<br><em>Your rules.</em></h1><p class="intro">A modern alternative to DBeaver, built with Rust and Tauri. Write SQL, explore tables and edit data in a workspace that stays on your machine.</p><div class="actions"><a class="button primary" href="https://github.com/OthmaneBlial/klyndb/releases/tag/v0.1.0-preview.2">Download macOS preview <span aria-hidden="true">↗</span></a><a class="text-link" href="#demo">Watch the 84-second demo →</a></div><p class="fine">MIT licensed · macOS Apple Silicon preview · Ad-hoc signed</p></div>
-<aside class="hero-note"><span class="note-index">01 / THE WORKBENCH</span><span class="big-k" aria-hidden="true">k<span>.</span></span><p>Database work.<br>Without the clutter.</p><div class="note-chips"><span>🦀 Rust core</span><span>System WebView</span><span>No account</span></div><a href="docs.html">Meet your workspace →</a></aside>
+  <h1>The database said one row. <span>It was ten.</span></h1>
+  <div class="hero-side">
+    <p>Klyndb runs your write in a transaction, records every row it touches, cascades and triggers included, then rolls it back. You read the diff. Then you decide.</p>
+    <div class="actions">
+      <a class="button" href="#install">Download Klyndb</a>
+      <a class="link" href="https://github.com/OthmaneBlial/klyndb">Source, MIT licensed</a>
+    </div>
+  </div>
 </section>
-<section class="showcase wrap" aria-label="Actual application screenshot"><div class="window-label"><span><span class="status-dot"></span> THE REAL APP</span><span>macOS · SQLite + MySQL</span></div><a href="assets/workbench-macos.jpg" aria-label="View full application screenshot"><img src="assets/workbench-macos.jpg" width="2560" height="1436" alt="Native Klyndb app with connected SQLite and MySQL databases, SQL tabs and a real 10,000-row result" fetchpriority="high"></a><p class="caption">Captured from the packaged macOS app. Real database queries, synthetic test data.</p></section>
-<section id="demo" class="showcase wrap" aria-labelledby="demo-title"><div class="window-label"><span><span class="status-dot"></span> 84-SECOND PREVIEW</span><span>SQL · MongoDB · Redis · Shortcuts · Query review</span></div><h2 id="demo-title">Meet your next database client.</h2><video controls playsinline preload="none" poster="assets/demo-poster.jpg" width="1920" height="1080" aria-label="Klyndb captioned preview walkthrough" aria-describedby="demo-note"><source src="assets/klyndb-preview-demo.mp4" type="video/mp4"><track kind="captions" src="assets/klyndb-preview-demo.vtt" srclang="en" label="English" default>Your browser cannot play this video. <a href="assets/klyndb-preview-demo.mp4">Download the MP4 walkthrough.</a></video><p class="caption" id="demo-note">Captioned screenshot walkthrough. SQL, MongoDB, Redis and Settings: actual native macOS captures. Data scenes use synthetic records and real database requests. Keyboard shortcuts and SQL confirmation controls are shown in the current source build. Edited screenshots; source debug-app scenes do not establish acceptance of updated public packages.</p><p class="caption"><a href="assets/klyndb-preview-demo.mp4">Download MP4</a> · <a href="https://github.com/OthmaneBlial/klyndb/blob/main/docs/DEMO.md">Transcript &amp; scene guide ↗</a></p></section>
-<section class="engines wrap" aria-label="Supported databases"><p class="eyebrow">NINE DATABASES. ONE WORKSPACE.</p><div><span>PostgreSQL</span><span>MySQL</span><span>MariaDB</span><span>SQLite</span><span>DuckDB</span><span>ClickHouse</span><span>SQL Server</span><span>Redis</span><span>MongoDB</span></div><p>Downloadable Preview 2 includes all nine engines. Exact-package native checks cover selected workflows; broader feature and platform checks remain on the roadmap. Read the <a href="docs.html#duckdb">DuckDB</a>, <a href="docs.html#clickhouse">ClickHouse</a>, <a href="docs.html#mssql">SQL Server</a>, <a href="docs.html#redis">Redis</a> and <a href="docs.html#mongodb">MongoDB guides</a>. More drivers are on the <a href="https://github.com/OthmaneBlial/klyndb/blob/main/docs/COMPATIBILITY.md">compatibility roadmap ↗</a>.</p></section>
-<section id="features" class="features wrap"><div class="section-heading"><p class="eyebrow">02 / YOUR EVERYDAY WORKFLOW</p><h2>From connection<br>to insight.</h2><p>The tools you reach for every day, together in one focused desktop client.</p></div><div class="feature-grid">
-<article><span class="feature-icon" aria-hidden="true">⌘</span><h3>Stay in the SQL flow</h3><p>Multiple tabs, syntax highlighting, dialect formatting, schema completion and statement, selection or batch execution.</p></article>
-<article><span class="feature-icon" aria-hidden="true">▦</span><h3>A clear view of your data</h3><p>Streamed results, a virtualized grid, server-side table filters, sorting and pages, plus column layout and cell inspection.</p></article>
-<article><span class="feature-icon" aria-hidden="true">↳</span><h3>Review before you write</h3><p>Stage inserts, updates and deletes. Review a batch, track your transaction and see conflicts before overwriting changes.</p></article>
-<article><span class="feature-icon" aria-hidden="true">⇄</span><h3>Bring data in. Take it out.</h3><p>Import CSV/JSON with preview and column mapping, or execute reviewed SQL files. Export CSV, JSON, JSONL, SQL INSERT or Markdown through native dialogs.</p></article>
-<article><span class="feature-icon" aria-hidden="true">⌕</span><h3>Understand the query</h3><p>Explore native execution plans in a collapsible tree, inspect raw output and run confirmed runtime analysis where supported.</p></article>
-<article><span class="feature-icon" aria-hidden="true">◈</span><h3>Your workspace, remembered</h3><p>Saved connections and queries, history, restored tabs, saved relationship diagrams, dark and light themes, keyboard shortcuts and a command palette.</p></article>
-</div></section>
-<section class="rust-band"><div class="wrap rust-inner"><div><p class="eyebrow">03 / NATIVE WHERE IT COUNTS</p><h2>Rust handles<br>the heavy lifting.</h2></div><div><p>Connections, queries, cancellation and files run in Rust. React handles the interface. Your system WebView supplies the desktop view.</p><ul><li>Bounded streaming with disk-backed results</li><li>500-row UI pages instead of entire result sets</li><li>OS keychain credentials, verified TLS, client certificates and pinned SSH tunnels</li><li>No account or query telemetry</li></ul><a class="text-link" href="https://github.com/OthmaneBlial/klyndb/blob/main/benchmarks/README.md">Read the measured backend baseline →</a></div></div></section>
-<section id="start" class="start wrap"><div><p class="eyebrow">04 / MAKE IT YOURS</p><h2>Your first query<br>starts here.</h2><p><a href="https://github.com/OthmaneBlial/klyndb/releases/tag/v0.1.0-preview.2">Download Preview 2 for macOS Apple Silicon</a>, including the DMG, app ZIP and checksums. To build from source, you’ll need Rust stable, Node.js 22.12+ and the <a href="https://v2.tauri.app/start/prerequisites/">Tauri platform prerequisites</a>.</p><p class="fine">Ad-hoc signed; not notarized. macOS may prevent opening the preview. Native acceptance covers SQLite and selected workflows on seven additional engines on macOS 26.6 arm64. MariaDB native acceptance remains pending. Windows/Linux and Intel Mac packages remain pending.</p><a class="text-link" href="docs.html#getting-started">Open the quickstart →</a></div><div class="code-card"><div class="code-top"><span>TERMINAL</span><button data-copy="install" aria-label="Copy installation commands">Copy commands</button></div><pre><code id="install">git clone https://github.com/OthmaneBlial/klyndb.git
+<section class="stage wrap" aria-labelledby="stage-title">
+  <h2 class="sr-only" id="stage-title">Try a rehearsal in this page</h2>
+  <div class="stage-frame" id="stage">
+    <picture>
+      <source media="(max-width: 700px)" srcset="assets/rehearsal-mobile.webp" width="720" height="1120">
+      <img src="assets/rehearsal.webp" width="2400" height="1400" fetchpriority="high" alt="Klyndb after rehearsing DELETE FROM customers WHERE id = 3. The heading reads: DELETE says 1 row. 10 rows in 5 tables would change. Below it are the removed customer, orders and order items.">
+    </picture>
+    <button class="button stage-play" id="play" type="button">Run it yourself</button>
+  </div>
+  <p class="stage-note">This is the desktop interface with SQLite running inside your tab. Nothing is installed or sent anywhere. <a href="play/">Open it full screen</a></p>
+</section>
+
+<section class="how wrap" id="how">
+  <h2>Rehearse, read, commit</h2>
+  <ol class="steps">
+    <li>
+      <h3>It really runs</h3>
+      <p>No guessing from the query plan. Your statement executes in a transaction, so foreign keys, triggers, defaults and constraints all do what they would do for real. Then it is rolled back.</p>
+    </li>
+    <li>
+      <h3>You review rows, not SQL</h3>
+      <p>Every changed table, every row, before and after. Values that differ on each run, like clocks and sequences, are marked instead of promised. Copy the diff as Markdown for your pull request.</p>
+    </li>
+    <li>
+      <h3>Only that diff can commit</h3>
+      <p>Commit runs the statement again and compares. If someone changed the data in between, nothing is written and Klyndb tells you which table drifted.</p>
+    </li>
+  </ol>
+  <figure class="drift">
+    <pre><code><span class="del">- 3 | Chloe Laurent | chloe@example.com | Paris | 310</span><span class="mut">  approved at 14:02, edited by someone else at 14:03</span><span class="err">Not committed: rows in customers differ from the approved diff.
+Nothing was changed. Rehearse again to review the new result.</span></code></pre>
+    <figcaption>What a drifted commit looks like.</figcaption>
+  </figure>
+</section>
+
+<section class="agents" id="agents">
+  <div class="wrap agents-grid">
+    <div>
+      <h2>Your agent can rehearse. Only you can commit.</h2>
+      <p><code>klyndb mcp</code> gives Claude Code, Codex, Cursor or any MCP client your schema and read-only queries. When it wants to write, it gets a rehearsal: the change is rolled back and the diff waits in the app for you.</p>
+      <ul class="plain">
+        <li>There is no commit tool to call, so there is nothing to talk it into.</li>
+        <li>Addresses and passwords never reach the agent.</li>
+        <li>Limit it to named connections with <code>--connection</code>.</li>
+      </ul>
+      <div class="snippet"><button data-copy="mcp" type="button">Copy</button><pre><code id="mcp">claude mcp add klyndb -- /Applications/Klyndb.app/Contents/MacOS/klyndb mcp</code></pre></div>
+      <p class="small">Other clients and platforms: <a href="docs.html#mcp">MCP setup</a>.</p>
+    </div>
+    <div class="transcript" aria-label="Example of an agent session">
+      <p class="who">You</p>
+      <p>Chloe asked us to delete her account.</p>
+      <p class="who">Agent calls <code>rehearse_write</code></p>
+      <pre><code>DELETE FROM customers WHERE id = 3</code></pre>
+      <p class="who">Klyndb answers</p>
+      <pre><code>{
+  "committed": false,
+  "diff": {
+    "database_reports_rows": 1,
+    "rows_that_would_change": 10,
+    "includes_cascades_and_triggers": true
+  }
+}</code></pre>
+      <p class="who">Agent</p>
+      <p>That also removes 2 orders and their 3 items, and puts 3 products back in stock. It is waiting in Klyndb for you to review.</p>
+    </div>
+  </div>
+</section>
+
+<section class="uses wrap">
+  <h2>For the write you would rather not get wrong</h2>
+  <dl>
+    <div><dt>The production fix at 6 pm</dt><dd>See that your <code>UPDATE</code> matches 12 rows, not 12,000, while the answer is still free.</dd></div>
+    <div><dt>The data change in a pull request</dt><dd>Paste the row diff next to the script, so reviewers approve the result instead of imagining it.</dd></div>
+    <div><dt>The schema you inherited</dt><dd>Find the trigger nobody documented by watching what it does, on a transaction that never lands.</dd></div>
+    <div><dt>The deletion request</dt><dd>Know exactly which orders, items and logs go with a customer before you answer.</dd></div>
+  </dl>
+</section>
+
+<section class="engines wrap" id="engines">
+  <h2>Nine engines, and how far a rehearsal sees in each</h2>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Engine</th><th scope="col">Rehearsal shows</th><th scope="col">Good to know</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">SQLite</th><td><b class="full">Every table</b></td><td>Cascades and triggers included</td></tr>
+      <tr><th scope="row">PostgreSQL</th><td><b class="full">Every table</b></td><td>Opens a second connection. Sequences keep advancing</td></tr>
+      <tr><th scope="row">MySQL, MariaDB</th><td><b class="part">Target table</b></td><td>InnoDB with a primary key. The diff is labelled partial</td></tr>
+      <tr><th scope="row">SQL Server</th><td><b class="part">Target table</b></td><td>Needs a primary key. The diff is labelled partial</td></tr>
+      <tr><th scope="row">DuckDB</th><td><b class="part">Target table</b></td><td>DuckDB has no triggers or cascades to miss</td></tr>
+      <tr><th scope="row">ClickHouse, MongoDB, Redis</th><td>Not available</td><td>Full workspace for queries, documents and keys</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">DDL, multiple statements and anything that commits by itself are refused. Effects outside the database, such as an HTTP call from a trigger, cannot be rolled back by any client. <a href="docs.html#rehearse">Read the limits</a></p>
+</section>
+
+<section class="bench wrap">
+  <div><h2>And a workbench around it</h2>
+  <p>SQL tabs with completion that reads your schema, a virtual grid over streamed results, staged edits, CSV and JSON import, execution plans, relationship diagrams, SSH tunnels and verified TLS. Credentials stay in your system keychain.</p>
+  <p>The core is Rust, the window is your system WebView through Tauri. No account, no telemetry.</p></div>
+  <figure><a href="assets/workbench-macos.jpg"><img src="assets/workbench-small.jpg" width="1280" height="718" loading="lazy" alt="Klyndb on macOS with SQLite and MySQL connections and a 10,000-row result"></a><figcaption>Native capture on macOS with synthetic data.</figcaption></figure>
+</section>
+
+<section class="compare wrap" id="compare">
+  <h2>How it compares</h2>
+  <p>From each project’s own README on 26 December 2026. If something is missing or has changed, <a href="https://github.com/OthmaneBlial/klyndb/issues/new">tell us</a> and we will fix it.</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col">Klyndb</th><th scope="col"><a href="https://github.com/t8y2/dbx">DBX</a></th><th scope="col"><a href="https://github.com/TabularisDB/tabularis">Tabularis</a></th><th scope="col"><a href="https://github.com/ShayanAbbas1/dbdelve">DBDelve</a></th><th scope="col"><a href="https://github.com/dbeaver/dbeaver">DBeaver</a></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Row diff of a typed write before it commits</th><td><b class="full">Yes</b></td><td>Not documented</td><td>Not documented</td><td>Not documented</td><td>Not documented</td></tr>
+      <tr><th scope="row">Writes from agents over MCP</th><td>Rehearsed, a person commits the diff</td><td>Read-only, read/write or full access mode</td><td>Approval required by default</td><td>Wait for approval. DELETE and DROP refused</td><td>Through DataDam</td></tr>
+      <tr><th scope="row">Databases</th><td>9</td><td>100+</td><td>4, and 30+ with plugins</td><td>10+</td><td>350+ drivers</td></tr>
+      <tr><th scope="row">License</th><td>MIT</td><td>Apache 2.0</td><td>Apache 2.0</td><td>GPL 3.0</td><td>Apache 2.0</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Need Oracle, Snowflake or a hundred other engines today? DBeaver or DBX will serve you better.</p>
+</section>
+
+<section class="install wrap" id="install">
+  <div>
+    <h2>Install</h2>
+    <p>Version 0.2.0. Every file is listed with its SHA-256 checksum.</p>
+    <p><a class="button" href="https://github.com/OthmaneBlial/klyndb/releases/latest">All downloads and checksums</a></p>
+  </div>
+  <div class="ways">
+    <div><h3>macOS</h3><p>Homebrew builds Klyndb from source on your Mac. Expect several minutes, most of it DuckDB.</p>
+      <div class="snippet"><button data-copy="brew" type="button">Copy</button><pre><code id="brew">brew install othmaneblial/tap/klyndb</code></pre></div>
+      <p class="small">The Apple silicon and Intel downloads are not notarized yet, so macOS may refuse to open them. Notarizing needs an Apple Developer ID the project does not have. Prefer Homebrew.</p></div>
+    <div><h3>Windows and Linux</h3><p>An installer for Windows x64, and an AppImage and .deb for Linux x64. They are built and tested in CI but nobody has checked them by hand yet. The Windows installer is unsigned.</p></div>
+    <div><h3>From source</h3>
+      <div class="snippet"><button data-copy="source" type="button">Copy</button><pre><code id="source">git clone https://github.com/OthmaneBlial/klyndb
 cd klyndb/apps/desktop
 npm ci
-npm run tauri dev</code></pre><p>Then connect to a development database and run your first SQL statement.</p></div></section>
-<section class="star-section wrap"><p class="eyebrow">OPEN SOURCE GETS BETTER TOGETHER</p><h2>Help build the client<br>you want to use<span>.</span></h2><p>Try the preview. Share the workflow you’re missing. Contribute a fix.<br>A star helps the next developer discover Klyndb.</p><div class="actions"><a class="button primary" href="https://github.com/OthmaneBlial/klyndb">☆ Star Klyndb on GitHub ↗</a><a class="text-link" href="https://github.com/OthmaneBlial/klyndb/issues">Share feedback →</a></div></section>
+npm run tauri dev</code></pre></div>
+      <p class="small">Needs Rust, Node 22 and the <a href="https://v2.tauri.app/start/prerequisites/">Tauri prerequisites</a>.</p></div>
+    <div><h3>Your first rehearsal</h3><p>Open Klyndb, choose <b>Try it on a sample shop</b>, press <b>Rehearse</b>. No server or password needed.</p></div>
+  </div>
+</section>
+
+<section class="close wrap">
+  <h2>If it saves you from one bad DELETE, give it a star.</h2>
+  <div class="actions"><a class="button" href="https://github.com/OthmaneBlial/klyndb">Star Klyndb on GitHub</a><a class="link" href="https://github.com/OthmaneBlial/klyndb/labels/good%20first%20issue">Pick a first issue</a></div>
+</section>
 </main>
-<footer class="wrap footer"><a class="brand" href="./"><span class="mark">k.</span>klyndb</a><p>Free. Open source. Your databases.</p><nav aria-label="Footer"><a href="docs.html">Docs</a><a href="https://github.com/OthmaneBlial/klyndb/blob/main/SECURITY.md">Security</a><a href="https://github.com/OthmaneBlial/klyndb/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/OthmaneBlial/klyndb/blob/main/LICENSE">MIT license</a></nav></footer>
+<footer class="footer wrap">
+  <p>Klyndb is free software under the MIT license.</p>
+  <nav aria-label="Footer"><a href="docs.html">Docs</a><a href="https://github.com/OthmaneBlial/klyndb/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/OthmaneBlial/klyndb/blob/main/SECURITY.md">Security</a><a href="https://github.com/OthmaneBlial/klyndb/blob/main/CONTRIBUTING.md">Contribute</a></nav>
+</footer>
 <p class="sr-only" id="copy-status" role="status"></p>
-</body></html>
+</body>
+</html>
