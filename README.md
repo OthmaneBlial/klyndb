@@ -19,7 +19,7 @@
 brew install othmaneblial/tap/klyndb
 ```
 
-Homebrew builds from source on your Mac, which takes several minutes. For Windows and Linux, get the installer, `.deb` or AppImage from [Releases](https://github.com/OthmaneBlial/klyndb/releases/latest) with its SHA-256 checksum.
+Homebrew builds from source on your Mac, which took 17 minutes on an M2. For Windows and Linux, get the installer, `.deb` or AppImage from [Releases](https://github.com/OthmaneBlial/klyndb/releases/latest) with its SHA-256 checksum.
 
 Then choose **Try it on a sample shop** and press **Rehearse**. No server, no password.
 
