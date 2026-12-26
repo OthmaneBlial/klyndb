@@ -1950,9 +1950,15 @@ export default function App() {
               )}
             </div>
             <div className="welcome-engines">
-              <span>SQLite</span>
               <span>PostgreSQL</span>
-              <small>More drivers in development</small>
+              <span>MySQL</span>
+              <span>MariaDB</span>
+              <span>SQLite</span>
+              <span>DuckDB</span>
+              <span>SQL Server</span>
+              <span>ClickHouse</span>
+              <span>MongoDB</span>
+              <span>Redis</span>
             </div>
             <div className="welcome-shortcut">
               <Command size={13} /> K{" "}

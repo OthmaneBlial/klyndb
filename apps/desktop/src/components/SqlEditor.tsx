@@ -10,10 +10,11 @@ import {
 } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import {
-  defaultHighlightStyle,
+  HighlightStyle,
   syntaxHighlighting,
   bracketMatching,
 } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import {
   autocompletion,
   closeBrackets,
@@ -31,6 +32,15 @@ import {
 } from "../sql";
 import { tableCompletion, type CompletionSchema } from "../completion";
 import type { Table } from "../api";
+const highlight = HighlightStyle.define([
+  { tag: tags.keyword, color: "var(--sql-keyword)" },
+  { tag: [tags.string, tags.special(tags.string)], color: "var(--sql-string)" },
+  {
+    tag: [tags.number, tags.bool, tags.null, tags.typeName],
+    color: "var(--sql-value)",
+  },
+  { tag: tags.comment, color: "var(--muted)", fontStyle: "italic" },
+]);
 export interface EditorHandle {
   runText: () => string;
   allText: () => string;
@@ -96,7 +106,7 @@ export function SqlEditor({
         bracketMatching(),
         closeBrackets(),
         highlightSelectionMatches(),
-        syntaxHighlighting(defaultHighlightStyle),
+        syntaxHighlighting(highlight),
         autocompletion(),
         language.current.of([
           sql({ dialect }),

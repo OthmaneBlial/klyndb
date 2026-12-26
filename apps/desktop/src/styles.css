@@ -197,6 +197,9 @@
   --accent-dark: #172d24;
   --selection: #93d4b515;
   --danger: #e7998d;
+  --sql-keyword: #c5a8ff;
+  --sql-string: #e8c587;
+  --sql-value: #7fd1e8;
   --editor-font-size: 13px;
   --mono: "IBM Plex Mono", monospace;
 }
@@ -213,6 +216,9 @@
   --accent-dark: #e1efe4;
   --selection: #286d4d10;
   --danger: #a3382d;
+  --sql-keyword: #6b3fa0;
+  --sql-string: #8a4b12;
+  --sql-value: #0f6674;
 }
 * {
   box-sizing: border-box;
