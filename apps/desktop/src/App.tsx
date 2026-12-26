@@ -1146,6 +1146,12 @@ export default function App() {
       report(String(e));
     }
   }
+  useEffect(() => {
+    // Optional call: jsdom has no layout.
+    document
+      .querySelector(".tab.active")
+      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [active, loaded]);
   const shortcuts = preferences.shortcuts;
   const shortcutActions: Partial<
     Record<ShortcutAction, () => void | Promise<void>>
