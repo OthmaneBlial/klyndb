@@ -119,3 +119,56 @@ async fn target_diff_cancellation_and_drift() {
     assert_eq!(run(&db, &format!("SELECT sum(n) FROM {name}")).await, "25");
     run(&db, &format!("DROP TABLE {name}")).await;
 }
+
+#[tokio::test]
+#[ignore = "requires a disposable MySQL/MariaDB server and KLYNDB_TEST_MYSQL_URL"]
+async fn cascade_warnings_follow_the_write_and_stop_at_cycles() {
+    let url = std::env::var("KLYNDB_TEST_MYSQL_URL").unwrap();
+    let db = Arc::new(Mysql::connect(&url, None, false, None).await.unwrap());
+    let suffix = uuid::Uuid::new_v4().simple().to_string();
+    let parent = format!("parent_{suffix}");
+    let child = format!("child_{suffix}");
+    let item = format!("item_{suffix}");
+    run(&db, &format!("CREATE TABLE {parent}(id INT PRIMARY KEY, manager INT, FOREIGN KEY(manager) REFERENCES {parent}(id) ON DELETE CASCADE) ENGINE=InnoDB")).await;
+    run(&db, &format!("CREATE TABLE {child}(id INT PRIMARY KEY, owner INT, FOREIGN KEY(owner) REFERENCES {parent}(id) ON DELETE CASCADE ON UPDATE SET NULL) ENGINE=InnoDB")).await;
+    run(&db, &format!("CREATE TABLE {item}(id INT PRIMARY KEY, ref_id INT, FOREIGN KEY(ref_id) REFERENCES {child}(id) ON DELETE SET NULL) ENGINE=InnoDB")).await;
+    run(&db, &format!("INSERT INTO {parent} VALUES (1,NULL),(2,1)")).await;
+    run(&db, &format!("INSERT INTO {child} VALUES (3,1)")).await;
+    run(&db, &format!("INSERT INTO {item} VALUES (4,3)")).await;
+
+    for (kind, sql) in [
+        (DmlKind::Delete, format!("DELETE FROM {parent} WHERE id=1")),
+        (
+            DmlKind::Update,
+            format!("UPDATE {parent} SET manager=NULL WHERE id=1"),
+        ),
+    ] {
+        let dml = Dml {
+            sql,
+            kind,
+            schema: None,
+            table: Some(parent.clone()),
+            source: Some(parent.clone()),
+            filter: Some("id=1".into()),
+        };
+        let diff = tokio::time::timeout(
+            Duration::from_secs(5),
+            db.rehearse(dml, None, CancellationToken::new()),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        assert!(!diff.complete);
+        let warnings = diff.warnings.join(" ");
+        assert_eq!(warnings.matches(&child).count(), 1);
+        assert_eq!(warnings.contains(&item), kind == DmlKind::Delete);
+        assert_eq!(
+            warnings.matches(&parent).count(),
+            usize::from(kind == DmlKind::Delete)
+        );
+    }
+    assert_eq!(run(&db, &format!("SELECT ref_id FROM {item}")).await, "3");
+    for name in [item, child, parent] {
+        run(&db, &format!("DROP TABLE {name}")).await;
+    }
+}

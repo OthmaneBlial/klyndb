@@ -2,12 +2,14 @@ use super::{columns, editable, err, quote, stream};
 use async_trait::async_trait;
 use klyndb_driver_api::{
     rehearse::{
-        Dml, MAX_ROWS, Rehearsal, TargetSession, TargetTable, capture_target, collect, key_literal,
+        Dml, DmlKind, MAX_ROWS, Rehearsal, TargetSession, TargetTable, capture_target, collect,
+        key_literal,
     },
     *,
 };
 use mysql_async::{Conn, consts::StatusFlags, prelude::Queryable};
 use std::{
+    collections::{BTreeSet, HashSet},
     sync::atomic::{AtomicBool, Ordering},
     time::Duration,
 };
@@ -66,6 +68,48 @@ fn literal(cell: &Cell) -> Result<String> {
         }),
     }
 }
+/// Follow possible writes, not individual rows. A SET NULL turns even a
+/// cascading delete into an update for the next edge.
+async fn cascade_tables(
+    conn: &mut Conn,
+    table: &Table,
+    kind: DmlKind,
+    cancel: &CancellationToken,
+) -> Result<Vec<String>> {
+    let deleting = match kind {
+        DmlKind::Delete => true,
+        DmlKind::Update => false,
+        _ => return Ok(Vec::new()),
+    };
+    let mut pending = vec![(table.schema.clone(), table.name.clone(), deleting)];
+    let mut seen = HashSet::new();
+    let mut affected = BTreeSet::new();
+    while let Some(node) = pending.pop() {
+        check(cancel)?;
+        // The same table may be reached by both DELETE and UPDATE paths.
+        if !seen.insert(node.clone()) {
+            continue;
+        }
+        let (schema, name, deleting) = node;
+        let edges: Vec<(String, String, String)> = conn
+            .exec(
+                "SELECT CONSTRAINT_SCHEMA, TABLE_NAME, IF(?, DELETE_RULE, UPDATE_RULE)
+                 FROM information_schema.REFERENTIAL_CONSTRAINTS
+                 WHERE UNIQUE_CONSTRAINT_SCHEMA = ? AND REFERENCED_TABLE_NAME = ?",
+                (deleting, schema, name),
+            )
+            .await
+            .map_err(err)?;
+        for (schema, name, rule) in edges {
+            if matches!(rule.as_str(), "CASCADE" | "SET NULL") {
+                affected.insert(format!("{}.{}", quote(&schema), quote(&name)));
+                pending.push((schema, name, deleting && rule == "CASCADE"));
+            }
+        }
+    }
+    Ok(affected.into_iter().collect())
+}
+
 async fn attempt(
     conn: &mut Conn,
     dml: &Dml,
@@ -92,6 +136,7 @@ async fn attempt(
             "This table has triggers and the server also has non-InnoDB tables, whose changes would survive a rollback. Rehearse refuses this write.",
         ));
     }
+    let affected = cascade_tables(conn, table, dml.kind, cancel).await?;
     let columns = columns(conn, table).await?;
     let mut rehearsal = capture_target(
         &mut Native { conn, cancel },
@@ -111,6 +156,12 @@ async fn attempt(
         "AUTO_INCREMENT values keep advancing, and external effects are not undone by a rollback."
             .into(),
     );
+    if !affected.is_empty() {
+        rehearsal.warnings.push(format!(
+            "Foreign keys may change additional rows in {}. These rows are not shown.",
+            affected.join(", ")
+        ));
+    }
     Ok(rehearsal)
 }
 async fn run(
