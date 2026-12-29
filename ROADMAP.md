@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 26 December 2026. The full scope lives in [PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md), evidence in [VALIDATION.md](docs/VALIDATION.md) and per-engine limits in [COMPATIBILITY.md](docs/COMPATIBILITY.md).
+Updated 29 December 2026. The full scope lives in [PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md), evidence in [VALIDATION.md](docs/VALIDATION.md) and per-engine limits in [COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 Klyndb is the database client that shows what a write really does before it commits. Work that makes rehearsals clearer, safer or available in more places comes first.
 
@@ -15,7 +15,8 @@ Klyndb is the database client that shows what a write really does before it comm
 
 ## Rehearsals
 
-- [ ] MySQL and MariaDB: follow foreign-key cascades from the target table.
+- [x] Name tables that MySQL and MariaDB foreign keys may change. Verified two-level cascades, self-references and rollback on MySQL 8.4.
+- [ ] Show the affected rows in those tables alongside the target diff.
 - [ ] SQL Server: follow cascades, and report tables changed by triggers.
 - [ ] Rehearse a short script as one transaction, with a diff per statement.
 - [ ] Rehearse staged grid edits and imports through the same review.
